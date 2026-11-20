@@ -10,13 +10,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { taoSong } from './dung-3d-song.js?v=2';
-import { taoThamQuan } from './dung-3d-tham-quan.js?v=1';
+import { taoThamQuan } from './dung-3d-tham-quan.js?v=2';
+import { taoAnhSangCua, taoHauKy } from './dung-3d-anh-sang.js?v=1';
 
 /* ---------------- kích thước chuẩn ---------------- */
 const CAO_TUONG = 3.2;      // cao tường tới trần (m)
@@ -1007,16 +1004,12 @@ export async function mo(api) {
     batDauTQ: () => { hoatCanh = null; ctl.enabled = false; dongBang(); song.dongBangGio(); },
     ketThucTQ: (cu) => ketThucTQ(cu)
   });
-  let composer = null, gtao = null;
-  if (!nho) {
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-    composer = new EffectComposer(renderer, rt);
-    composer.addPass(new RenderPass(scene, camera));
-    gtao = new GTAOPass(scene, camera, 4, 4); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85;
-    gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
-    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-    composer.addPass(gtao); composer.addPass(new OutputPass());
-  }
+  // Ánh sáng cửa sổ + hậu kỳ (dung-3d-anh-sang.js). Điện thoại cũng có hậu kỳ, nhưng chỉ vẽ khi máy quay đứng yên.
+  const anhSang = taoAnhSangCua({ scene, camera, troi, M, nho });
+  let hauKy = null;
+  try { hauKy = taoHauKy(renderer, scene, camera, nho); } catch (e) { hauKy = null; }
+  const composer = hauKy ? hauKy.composer : null;
+  const gtao = hauKy ? hauKy.gtao : { setSize() {} };
 
   /* ---- dựng / dựng lại ---- */
   let nha = null, chon = null, lopChon = null;
@@ -1036,6 +1029,7 @@ export async function mo(api) {
     ctl.maxDistance = R * 6 + 10; ctl.minDistance = 1.5;
     nha.tran.visible = ch.cheDo === 'di';
     song.ganNha(nha); song.datCheDo(ch.cheDo); // giờ, mùa, đèn, thiết bị: dung-3d-song.js
+    anhSang.ganNha(nha);
     if (chon) toChon(chon.id); veTen(); ve();
   }
 
@@ -1096,12 +1090,23 @@ export async function mo(api) {
   }
   const nghiDo = () => { cl.veTruoc = false; cl.cham = 0; }; // tab ẩn, dựng lại nhà…: khoảng trống đó không phải do vẽ chậm
   document.addEventListener('visibilitychange', nghiDo);
+  let netCho = false, lanVeCuoi = 0; // điện thoại: còn nợ 1 khung "nét" (đủ hậu kỳ) sau khi máy quay dừng
   let kx = false, canVe = true, raf = 0, hoatCanh = null, lanTruoc = performance.now(), lanVeSong = 0, lanSong = performance.now();
   function ve() { canVe = true; }
-  function veNgay() {
+  // net: vẽ đủ hậu kỳ dù đang ở mức chất lượng thấp (điện thoại khi máy quay đứng yên, chụp ảnh).
+  function veNgay(net) {
     datTen();
     if (canBong) { canBong = false; renderer.shadowMap.needsUpdate = true; }
-    if (composer && ch.ao && ch.cheDo !== 'di') composer.render(); else renderer.render(scene, camera);
+    const trong = ch.cheDo === 'di';
+    anhSang.capNhat(trong, !cl.nhe && cl.muc < MUC_CL.length - 2);
+    // trong nhà: ánh sáng trời tán xạ bị tường/trần che bớt → giảm tạm lúc vẽ (không đổi số liệu của dung-3d-song.js)
+    const hi = troi.intensity, env = scene.environmentIntensity;
+    const phoi = renderer.toneMappingExposure;
+    if (trong) { troi.intensity = hi * 0.6; scene.environmentIntensity = env * 0.6; renderer.toneMappingExposure = phoi * 1.12; }
+    const dayDu = hauKy && (net || (!nho && ch.ao));
+    if (dayDu) hauKy.ve(trong); else renderer.render(scene, camera);
+    if (trong) { troi.intensity = hi; scene.environmentIntensity = env; renderer.toneMappingExposure = phoi; }
+    netCho = !dayDu && !!hauKy; lanVeCuoi = performance.now();
     song.sauVe(); tq.sauVe();
   }
   function vongLap(t) {
@@ -1128,7 +1133,12 @@ export async function mo(api) {
     if (dongSong && t - lanBong > 330) { lanBong = t; canBong = true; }
     if (songChay && !dongSong) canBong = true;
     songChay = dongSong;
-    if (doi || canVe) { canVe = false; lanVeSong = t; veNgay(); demKhung(t, cl.veTruoc); cl.veTruoc = true; } else cl.veTruoc = false;
+    if (doi || canVe) { canVe = false; lanVeSong = t; veNgay(); demKhung(t, cl.veTruoc); cl.veTruoc = true; }
+    else {
+      cl.veTruoc = false;
+      // máy quay đứng yên ~0,35 giây (không tham quan, không nước chảy/quạt, máy không ở mức nhẹ nhất): vẽ 1 khung đủ bóng đổ góc + hậu kỳ
+      if (netCho && !dongSong && !tq.dangChay() && !cl.nhe && cl.muc < MUC_CL.length - 1 && t - lanVeCuoi > 350) veNgay(true);
+    }
   }
   function dieuMay(p1, t1, ms, xong) { // máy quay bay tới vị trí mới
     hoatCanh = { t0: performance.now(), ms: ms || 750, p0: camera.position.clone(), p1, t0v: ctl.target.clone(), t1v: t1, xong };
@@ -1437,7 +1447,7 @@ export async function mo(api) {
     const anTen = lopTen.style.display; lopTen.style.display = 'none';
     if (lopChon) lopChon.visible = false;
     renderer.setPixelRatio(k); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(k); composer.setSize(w, h); gtao.setSize(w * k, h * k); }
-    veNgay();
+    veNgay(true);
     const c = document.createElement('canvas'); c.width = renderer.domElement.width; c.height = renderer.domElement.height;
     c.getContext('2d').drawImage(renderer.domElement, 0, 0);
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); gtao.setSize(w * pr, h * pr); }
@@ -1480,7 +1490,7 @@ export async function mo(api) {
     cancelAnimationFrame(raf); ro.disconnect();
     window.removeEventListener('keydown', phimXuong); window.removeEventListener('keyup', phimLen);
     document.removeEventListener('visibilitychange', nghiDo);
-    song.dong(); boNha(); ctl.dispose(); if (composer) composer.dispose(); pm.dispose(); renderer.dispose();
+    song.dong(); boNha(); ctl.dispose(); if (hauKy) hauKy.dispose(); pm.dispose(); renderer.dispose();
     goc.remove(); document.body.classList.remove('x3d-mo'); dangMo = null; api.khiDong();
   }
   nutVe.addEventListener('click', dong);
@@ -1497,6 +1507,6 @@ export async function mo(api) {
   raf = requestAnimationFrame(vongLap);
   api.ga('aln_dmb_3d', { buoc: 'mo', chat_luong: nho ? 'thap' : 'cao' });
   dangMo = { dong, datCheDo, ve };
-  window.ALNDung3D = { cl, apMuc, tq, dong, datCheDo, chon: (id) => moBang(id), nha: () => nha, renderer, scene, camera, ctl, ch, M, veNgay, song, di, ve };
+  window.ALNDung3D = { cl, apMuc, tq, anhSang, hauKy, dong, datCheDo, chon: (id) => moBang(id), nha: () => nha, renderer, scene, camera, ctl, ch, M, veNgay, song, di, ve };
   return dangMo;
 }

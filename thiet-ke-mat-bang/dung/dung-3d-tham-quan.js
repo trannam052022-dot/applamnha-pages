@@ -295,7 +295,7 @@ export function taoThamQuan(ctx) {
   function sauVe() { if (ghiLai) veKhungGhi(); }
 
   return {
-    thu, moBang, dongBang, luuGocNay, batDau, ketThuc, capNhat, sauVe, tuDong, lotTrinh,
+    thu, moBang, dongBang, luuGocNay, batDau, xemDiem, ketThuc, capNhat, sauVe, tuDong, lotTrinh,
     dangChay: () => chay, dangTamDung: () => tamDung, dangGhi: () => !!ghiLai, tamDung: () => doiTamDung(true), doiTamDung, dangMoBang: () => !bang.hidden, coGhi
   };
 }
