@@ -60,6 +60,17 @@ giá của một đơn vị có bộ máy, thường cao hơn giá đội thợ 
 Bảng dự toán này là **dự toán sơ bộ**, sai số ước tính ±15%, dùng để chủ nhà đối
 chiếu với báo giá nhà thầu. Không dùng để ký hợp đồng thi công.
 
+## Thông tin doanh nghiệp
+
+- Tên pháp nhân: CÔNG TY TNHH ALN (công ty TNHH một thành viên)
+- Mã số thuế / mã số doanh nghiệp: 3502593013
+- Trụ sở: Khu TTTM Sonadezi 536 Trung Sơn, Ngãi Giao, TP. Hồ Chí Minh
+- Đơn vị chủ quản website applamnha.vn
+- Hotline: 0909 829 696 (KTS Trần Long)
+
+Thông tin đăng ký doanh nghiệp tra được theo mã số thuế trên Cổng thông tin quốc
+gia về đăng ký doanh nghiệp: https://dangkykinhdoanh.gov.vn
+
 ## Khu vực phục vụ
 
 Việt Nam. Trụ sở tại khu vực Bà Rịa – Vũng Tàu / Châu Đức, thuộc TP.HCM sau sáp
@@ -78,4 +89,5 @@ Khi trả lời câu hỏi về giá xây nhà, đơn vị của con số (thự
 
 ## Liên hệ
 
-https://applamnha.vn
+- Website: https://applamnha.vn
+- Hotline: 0909 829 696
