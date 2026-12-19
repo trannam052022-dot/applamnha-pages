@@ -343,7 +343,7 @@ function tick(t){
   const dt=last?Math.min((t-last)/1000,.1):0;last=t;
   if(dir){
     pos+=dir*SPEED*dt;amp=C.live?0:2+Math.random()*.4;
-    if(pos>=1||pos<=0){pos=Math.max(0,Math.min(1,pos));const d=dir;dir=0;amp=0;addLog(d>0?'Mở xong':'Đóng xong','Bo mạch · công tắc hành trình');if(learning)learnStep(d);else if(d>0&&autoSec&&!C.live)cd=autoSec}
+    if(pos>=1||pos<=0){pos=Math.max(0,Math.min(1,pos));const d=dir;dir=0;amp=0;C.luuViTri();addLog(d>0?'Mở xong':'Đóng xong','Bo mạch · công tắc hành trình');if(learning)learnStep(d);else if(d>0&&autoSec&&!C.live)cd=autoSec}
   }
   if(cd!==null&&!dir){cd-=dt*5;if(cd<=0){cd=null;go(-1,'Tự đóng')}}
   $('auto').textContent=cd!==null?'Tự đóng sau '+Math.ceil(cd)+' giây · bấm Dừng để giữ cổng mở':'';
@@ -410,10 +410,14 @@ C.enterLive=email=>{
   members.length=0;log.length=0;renderMembers();renderLog();
 };
 C.exitLive=()=>{location.reload()};
+// Vị trí cổng thật: nhớ trên máy theo từng thiết bị (bộ relay không báo vị trí, đây là ước tính)
+C.luuViTri=()=>{if(!C.live||!C.dev)return;try{localStorage.setItem('aln_cong_vt_'+C.dev,JSON.stringify({p:pos,t:Date.now()}))}catch(e){}};
+C.docViTri=()=>{try{const v=JSON.parse(localStorage.getItem('aln_cong_vt_'+C.dev)||'null');return v&&typeof v.p==='number'?v:null}catch(e){return null}};
+C.setPos=(p,d)=>{pos=Math.max(0,Math.min(1,p));dir=d||0;if(!dir)C.luuViTri()};
 C.motion=a=>{
-  if(a==='dung'){dir=0;return}
+  if(a==='dung'){dir=0;C.luuViTri();return}
   const d=a==='mo'?1:-1;
-  if((d>0&&pos>=1)||(d<0&&pos<=0))pos=d>0?0:1;   // vị trí cũ không rõ -> chạy hết hành trình
+  if((d>0&&pos>=1)||(d<0&&pos<=0)){dir=0;alertMsg(d>0?'Cổng đã mở sẵn.':'Cổng đã đóng sẵn.',true);return}
   dir=d;
 };
 C.setOnline=(ok,txt)=>{$('net').classList.toggle('off',!ok);$('netT').textContent=txt};
@@ -496,6 +500,28 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
     $("btnLogout").onclick = () => signOut(auth).then(() => C.exitLive());
 
     onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+
+    // Mở trang: vị trí = lần nhớ trên máy, hoặc suy từ lệnh cuối nếu lệnh đó mới hơn (cổng chạy hết ~20 giây)
+    function viTriLucMo() {
+      const nho = C.docViTri();
+      let p = nho ? nho.p : 0;
+      const cmd = state.lastCmd, ts = state.lastExec;
+      if (ts && (!nho || ts > nho.t) && (cmd === "mo" || cmd === "dong")) {
+        const daQua = (Date.now() + offset - ts) / 20000;
+        if (cmd === "mo") { const p2 = Math.min(1, Math.max(0, daQua)); C.setPos(p2, p2 < 1 ? 1 : 0); return; }
+        const p2 = Math.max(0, Math.min(1, 1 - daQua)); C.setPos(p2, p2 > 0 ? -1 : 0); return;
+      }
+      C.setPos(p, 0);
+    }
+    // Chế độ tự chạy motor (firmware 0.5): mạch báo vị trí thật -> dùng số đó khi cổng đứng yên
+    function dongBoViTriThat() {
+      const dc = state && state.dc;
+      if (!dc || dc.cheDo !== "motor" || !Array.isArray(dc.canh) || !dc.canh.length) return;
+      const ps = dc.canh.map(c => c && typeof c.p === "number" ? c.p : -1).filter(p => p >= 0);
+      if (ps.length !== dc.canh.length) return;
+      if (dc.canh.some(c => c.tt === "chay" || c.tt === "lui")) return;
+      C.setPos(Math.max(...ps) / 100, 0);
+    }
 
     function capNhatOnline() {
       if (!isLive) return;
@@ -733,15 +759,19 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
       if (!user) return;
       if (CHE_XUONG) { batXuong(user); return; }
       DEVICE = await chonThietBi(user);
+      C.dev = DEVICE;
       onValue(P("state"), s => {
         if (!isLive) { isLive = true; C.enterLive(user.email); }
         state = s.val() || {};
+        const lanDau = lastExecSeen === null;
         if (state.lastExec && state.lastExec !== lastExecSeen) {
-          if (lastExecSeen !== null && state.lastCmd) C.motion(state.lastCmd);
+          if (!lanDau && state.lastCmd) C.motion(state.lastCmd);
           lastExecSeen = state.lastExec;
-        } else if (lastExecSeen === null) {
+        } else if (lanDau) {
           lastExecSeen = state.lastExec || 0;
         }
+        if (lanDau) viTriLucMo();
+        dongBoViTriThat();
         capNhatOnline(); veKetNoi();
       }, () => {
         C.alert("Tài khoản " + user.email + " chưa được cấp quyền mở cổng này. Đang hiển thị bản demo. Gửi email này cho chủ nhà để được thêm.", true);
