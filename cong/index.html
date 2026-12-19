@@ -104,6 +104,14 @@ form.add button{grid-column:1/-1}
 .addL{display:grid;gap:8px;margin-top:12px}
 .tag2{font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:0 8px;margin-left:6px;vertical-align:2px}
 .warn{margin-top:12px;border-radius:12px;padding:10px 12px;background:#2a2410;border:1px solid #6b5a1c;font-size:14px;color:#f1e2b0}
+.kh{margin:12px 16px 0;border-radius:16px;padding:14px 16px;background:#13283d;border:1px solid #3d6ea8}
+.kh h2{font-size:20px;margin-bottom:6px}.kh p{margin:6px 0;font-size:15px}.kh ol{margin:8px 0 0;padding-left:22px;font-size:15px}
+.kh ol li{margin:6px 0}.kh .btn{margin-top:8px}
+#xuong{display:none;padding:8px 16px 96px}body.xuong #xuong{display:block}body.xuong main,body.xuong nav{display:none!important}
+.nhan{background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font:13px/1.4 "Be Vietnam Pro",sans-serif}
+.nhan b{display:block;font-size:14px}.nhan svg{width:100%;height:auto}.nhan .ma{grid-column:1/-1;font:600 15px "IBM Plex Mono",monospace}
+.dongnap{word-break:break-all;background:#111c33;border:1px solid var(--line);border-radius:12px;padding:10px;font:13px "IBM Plex Mono",monospace;margin-top:8px}
+@media print{body *{visibility:hidden}.nhan,.nhan *{visibility:visible}.nhan{position:absolute;left:0;top:0;width:90mm;border:1px solid #999}}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:440px}
 nav button{border:0;background:transparent;min-height:62px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -120,6 +128,36 @@ nav button.on{color:var(--gold)}
 <p class="demo" id="modeTxt">Bản demo, chưa kết nối cổng thật. Demo chạy nhanh, thực tế khoảng 20 giây một lần mở.
   <span id="loginWrap" hidden><br><button class="lk" id="btnLogin">Đăng nhập để điều khiển cổng nhà mình</button></span></p>
 
+<div class="kh" id="khCard" hidden>
+  <h2 id="khTieuDe">Kích hoạt bộ cổng</h2>
+  <p id="khMoTa"></p>
+  <button class="btn gold" id="khNut" hidden>Đăng nhập Google để kích hoạt</button>
+  <ol id="khWifi" hidden>
+    <li>Cắm điện cho hộp mạch ở cổng. Đèn trên mạch nhấp nháy xanh ngọc là đang chờ cài WiFi.</li>
+    <li>Quét <b>mã QR thứ hai</b> trên nhãn ("Kết nối WiFi mạch") để điện thoại vào WiFi <b>ALN-CONG-…</b>. Hoặc vào Cài đặt WiFi của điện thoại, chọn tên đó, nhập mật khẩu in trên nhãn.</li>
+    <li>Trang cài đặt tự hiện ra (nếu không, mở trình duyệt gõ <b>192.168.4.1</b>). Chọn WiFi nhà, nhập mật khẩu, bấm <b>Lưu</b>.</li>
+    <li>Khoảng 30 giây sau, quay lại trang này: góc trên ghi <b>Cổng trực tuyến</b> là xong.</li>
+  </ol>
+</div>
+<section id="xuong">
+  <h2 class="sec">Xưởng · tạo bộ cổng mới</h2>
+  <p class="hint" id="xgTrangThai">Đăng nhập bằng tài khoản quản trị.</p>
+  <div id="xgKhung" hidden>
+    <button class="btn gold" id="xgTao">Tạo 1 bộ cổng mới</button>
+    <div id="xgKq" hidden>
+      <p class="hint">1. Cắm mạch vào máy tính, mở Serial Monitor (115200), dán dòng dưới rồi Enter. Mạch tự lưu và khởi động lại.</p>
+      <div class="dongnap" id="xgDong"></div>
+      <button class="btn" id="xgChep" style="margin-top:8px">Chép dòng nạp</button>
+      <p class="hint" style="margin-top:12px">2. In nhãn, dán lên hộp. Dòng nạp có mật khẩu thiết bị: chỉ hiện một lần, đừng gửi cho ai.</p>
+      <div class="nhan" id="xgNhan">
+        <div><b>Kích hoạt bộ cổng</b><div id="xgQr1"></div>Quét bằng camera điện thoại</div>
+        <div><b>Kết nối WiFi mạch</b><div id="xgQr2"></div><span id="xgWifi"></span></div>
+        <div class="ma" id="xgMa"></div>
+      </div>
+      <button class="btn" id="xgIn" style="margin-top:8px">In nhãn</button>
+    </div>
+  </div>
+</section>
 <main>
 <section class="view on" id="v-cong">
   <div class="stage">
@@ -398,7 +436,7 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
     messagingSenderId: "797758501292",
     appId: "1:797758501292:web:6b95e9728c00ed55614a09"
   };
-  const DEVICE = "cong-nha";   // mã thiết bị, trùng với code ESP32
+  const THIET_BI_CU = "cong-nha";   // bộ thử đầu tiên (trước khi có kích hoạt QR)
   // =================================================================
 
   const C = window.CONG;
@@ -407,15 +445,27 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
   if (daCauHinh) {
     const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
     const { initializeApp } = await import(SDK + "firebase-app.js");
-    const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(SDK + "firebase-auth.js");
-    const { getDatabase, ref, set, push, remove, onValue, query, limitToLast, serverTimestamp } = await import(SDK + "firebase-database.js");
+    const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword } = await import(SDK + "firebase-auth.js");
+    const { getDatabase, ref, set, push, remove, update, get, onValue, query, limitToLast, serverTimestamp } = await import(SDK + "firebase-database.js");
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
     const TEN = { mo: "Mở cổng", dong: "Đóng cổng", dung: "Dừng cổng" };
     const $ = id => document.getElementById(id);
+    let DEVICE = THIET_BI_CU;
     const P = nhanh => ref(db, `devices/${DEVICE}/${nhanh}`);
+    const RE_DEV = /^[a-z0-9-]{3,32}$/;
+    const thamSo = new URLSearchParams(location.search);
+    const CHE_XUONG = thamSo.get("xuong") === "1";
+    // ?kh=<mã thiết bị>.<mã kích hoạt> (từ QR trên nhãn) — nhớ qua phiên để đăng nhập xong vẫn còn
+    let kichHoat = null;
+    (() => {
+      const raw = thamSo.get("kh") || sessionStorage.getItem("aln_cong_kh") || "";
+      const m = /^([a-z0-9-]{3,32})\.([A-Za-z0-9]{10,40})$/.exec(raw);
+      if (m) { kichHoat = { dev: m[1], ma: m[2] }; sessionStorage.setItem("aln_cong_kh", raw); }
+      if (thamSo.get("kh")) history.replaceState(null, "", location.pathname);
+    })();
     const khoa = email => String(email).trim().toLowerCase().replace(/\./g, ",");
     const moKhoa = k => String(k).replace(/,/g, ".");
     let offset = 0, state = null, lastExecSeen = null, isLive = false, laChu = false;
@@ -485,7 +535,11 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
 
     async function xoaNguoi(k, email) {
       if (!confirm("Xóa " + email + " khỏi danh sách mở cổng?")) return;
-      try { await remove(P("allow/" + k)); await remove(P("ten/" + k)); C.alert("Đã xóa " + email + ".", true); }
+      try {
+        await remove(P("allow/" + k)); await remove(P("ten/" + k));
+        await remove(ref(db, `nguoi_dung/${k}/thiet_bi/${DEVICE}`)).catch(() => {});
+        C.alert("Đã xóa " + email + ".", true);
+      }
       catch (e) { C.alert("Xóa thất bại: " + (e.code || e.message)); }
     }
 
@@ -498,6 +552,7 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
       try {
         await set(P("allow/" + k), true);
         if (ten) await set(P("ten/" + k), ten);
+        await set(ref(db, `nguoi_dung/${k}/thiet_bi/${DEVICE}`), true).catch(() => {});
         $("lEmail").value = ""; $("lName").value = "";
         C.alert("Đã thêm " + (ten || email) + ". Người đó đăng nhập đúng Gmail này là mở được cổng.", true);
       } catch (e2) { C.alert("Thêm thất bại: " + (e2.code || e2.message)); }
@@ -578,8 +633,106 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
       }));
     }
 
-    onAuthStateChanged(auth, user => {
+    // ---------- Kích hoạt bằng QR ----------
+    function hienKh(tieuDe, moTa, opt = {}) {
+      $("khCard").hidden = false;
+      $("khTieuDe").textContent = tieuDe;
+      $("khMoTa").textContent = moTa;
+      $("khNut").hidden = !opt.nutDangNhap;
+      $("khWifi").hidden = !opt.wifi;
+    }
+    $("khNut").onclick = () => $("btnLogin").click();
+    if (kichHoat && !CHE_XUONG) hienKh("Kích hoạt bộ cổng", "Mã bộ cổng: " + kichHoat.dev.toUpperCase() + ". Đăng nhập bằng tài khoản Google của anh/chị. Tài khoản này sẽ là chủ nhà của bộ cổng.", { nutDangNhap: true });
+
+    async function thuKichHoat(user) {
+      const k = khoa(user.email);
+      const dev = kichHoat.dev;
+      try {
+        await update(ref(db, `devices/${dev}`), { [`kich_hoat/${user.uid}`]: kichHoat.ma, [`owner/${k}`]: true });
+      } catch (e) {
+        // Đã kích hoạt rồi? Nếu chính mình là chủ thì đọc được owner
+        try {
+          const s = await get(ref(db, `devices/${dev}/owner/${k}`));
+          if (s.val() === true) return dev;
+        } catch (e2) { /* không có quyền đọc = không phải chủ */ }
+        sessionStorage.removeItem("aln_cong_kh");
+        hienKh("Chưa kích hoạt được", "Mã trên nhãn không đúng, hoặc bộ cổng này đã được người khác kích hoạt. Gọi ALN 0909 829 696 để được hỗ trợ.");
+        return null;
+      }
+      return dev;
+    }
+
+    async function chonThietBi(user) {
+      const k = khoa(user.email);
+      if (kichHoat) {
+        const dev = await thuKichHoat(user);
+        if (dev) {
+          sessionStorage.removeItem("aln_cong_kh");
+          await set(ref(db, `nguoi_dung/${k}/thiet_bi/${dev}`), true).catch(() => {});
+          try { localStorage.setItem("aln_cong_dev", dev); } catch (e) {}
+          hienKh("Đã kích hoạt bộ cổng " + dev.toUpperCase(), "Anh/chị là chủ nhà. Bước tiếp theo: cài WiFi cho hộp mạch ở cổng.", { wifi: true });
+          return dev;
+        }
+      }
+      let nho = "";
+      try { nho = localStorage.getItem("aln_cong_dev") || ""; } catch (e) {}
+      let ds = [];
+      try { const s = await get(ref(db, `nguoi_dung/${k}/thiet_bi`)); ds = Object.keys(s.val() || {}).filter(d => RE_DEV.test(d)); } catch (e) {}
+      if (RE_DEV.test(nho) && (ds.includes(nho) || !ds.length)) return nho;
+      return ds[0] || THIET_BI_CU;
+    }
+
+    // ---------- Xưởng: tạo bộ cổng + in nhãn ----------
+    const CHU = "abcdefghjkmnpqrstuvwxyz23456789";
+    const ngauNhien = n => { const a = crypto.getRandomValues(new Uint8Array(n)); return Array.from(a, x => CHU[x % CHU.length]).join(""); };
+    async function veQr(el, noiDung) {
+      if (!window.qrcode) await new Promise((ok, loi) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; sc.onload = ok; sc.onerror = loi; document.head.append(sc); });
+      const q = window.qrcode(0, "M"); q.addData(noiDung); q.make();
+      const n = q.getModuleCount(), o = 2, ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${n + o * 2} ${n + o * 2}`);
+      const nen = document.createElementNS(ns, "rect"); nen.setAttribute("width", n + o * 2); nen.setAttribute("height", n + o * 2); nen.setAttribute("fill", "#fff"); svg.append(nen);
+      let d = "";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + o} ${r + o}h1v1h-1z`;
+      const path = document.createElementNS(ns, "path"); path.setAttribute("d", d); path.setAttribute("fill", "#000"); svg.append(path);
+      el.textContent = ""; el.append(svg);
+    }
+    async function batXuong(user) {
+      document.body.classList.add("xuong");
+      const k = khoa(user.email);
+      // Chỉ quản trị: thử ghi vào nhánh trống của chính mình sẽ không chứng minh được — dùng lỗi khi tạo để báo
+      $("xgTrangThai").textContent = "Tài khoản: " + user.email + ". Mỗi lần bấm tạo 1 bộ mới (tài khoản thiết bị + mã kích hoạt).";
+      $("xgKhung").hidden = false;
+      $("xgTao").onclick = async () => {
+        $("xgTao").disabled = true;
+        try {
+          const dev = "c" + ngauNhien(7);
+          const email = `thietbi.${dev}@applamnha.vn`, mk = ngauNhien(20), ma = ngauNhien(14), mkAp = ngauNhien(10);
+          const app2 = initializeApp(firebaseConfig, "xuong-" + dev);
+          const cred = await createUserWithEmailAndPassword(getAuth(app2), email, mk);
+          await signOut(getAuth(app2));
+          await set(ref(db, `devices/${dev}/deviceUid`), cred.user.uid);
+          await set(ref(db, `devices/${dev}/ma_kh`), ma);
+          const tenAp = "ALN-CONG-" + dev.replace(/-/g, "").toUpperCase().slice(-4);
+          $("xgDong").textContent = `ALN:${dev}|${email}|${mk}|${mkAp}`;
+          $("xgMa").textContent = "Mã bộ cổng: " + dev.toUpperCase();
+          $("xgWifi").textContent = tenAp + " · mật khẩu " + mkAp;
+          await veQr($("xgQr1"), `https://applamnha.vn/cong/?kh=${dev}.${ma}`);
+          await veQr($("xgQr2"), `WIFI:T:WPA;S:${tenAp};P:${mkAp};;`);
+          $("xgKq").hidden = false;
+        } catch (e) {
+          C.alert("Tạo thất bại: " + (e.code || e.message) + ". Kiểm tra tài khoản có trong danh sách quản trị (admins) của Firebase.");
+        }
+        $("xgTao").disabled = false;
+      };
+      $("xgChep").onclick = () => navigator.clipboard.writeText($("xgDong").textContent).then(() => C.alert("Đã chép dòng nạp.", true));
+      $("xgIn").onclick = () => window.print();
+    }
+    if (CHE_XUONG) { document.body.classList.add("xuong"); }
+
+    onAuthStateChanged(auth, async user => {
       if (!user) return;
+      if (CHE_XUONG) { batXuong(user); return; }
+      DEVICE = await chonThietBi(user);
       onValue(P("state"), s => {
         if (!isLive) { isLive = true; C.enterLive(user.email); }
         state = s.val() || {};
