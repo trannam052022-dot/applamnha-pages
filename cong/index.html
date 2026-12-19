@@ -22,6 +22,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0a1224;--panel:#111c33;--line:#22304f;--ink:#eef1f7;--mute:#9aa6bf;--gold:#d4a017;--red:#ff5a4f;--ok:#4cc38a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Oswald,"Be Vietnam Pro",sans-serif;font-weight:600;line-height:1.22;margin:0}
@@ -99,6 +100,10 @@ form.add button{grid-column:1/-1}
 .pk .tag{justify-self:start;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:1px 10px}
 .pk button{justify-self:start;margin-top:4px}
 .pk button.done{background:var(--gold);color:#0a1224;border-color:var(--gold);font-weight:600}
+.inp{min-height:44px;font:16px "Be Vietnam Pro",sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;width:100%}
+.addL{display:grid;gap:8px;margin-top:12px}
+.tag2{font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:0 8px;margin-left:6px;vertical-align:2px}
+.warn{margin-top:12px;border-radius:12px;padding:10px 12px;background:#2a2410;border:1px solid #6b5a1c;font-size:14px;color:#f1e2b0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:440px}
 nav button{border:0;background:transparent;min-height:62px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -160,8 +165,31 @@ nav button.on{color:var(--gold)}
 <section class="view" id="v-nha">
   <h2 class="sec">Người nhà dùng chung</h2>
   <p class="hint demo-only">Dữ liệu mẫu.</p>
-  <p class="hint live-only">Những tài khoản Google được mở cổng. Bản thử: chủ nhà thêm người trong Firebase.</p>
-  <div class="list" id="members"></div>
+  <p class="hint live-only">Những tài khoản Google được mở, đóng cổng.</p>
+  <div class="list demo-only" id="members"></div>
+  <div class="list live-only" id="mLive"></div>
+  <form class="addL live-only" id="addLive" hidden>
+    <input class="inp" id="lEmail" type="email" placeholder="Gmail người nhà (vd ten@gmail.com)" maxlength="90" required autocomplete="off">
+    <input class="inp" id="lName" placeholder="Tên gọi (vd Chị Hoa)" maxlength="40">
+    <button class="btn gold" type="submit">Thêm người nhà</button>
+    <p class="hint">Người nhà mở applamnha.vn/cong, đăng nhập đúng Gmail này là dùng được.</p>
+  </form>
+
+  <div class="live-only">
+    <h2 class="sec">Tự mở khi về</h2>
+    <p class="hint">Mang theo móc khóa Bluetooth (thẻ BLE) đã ghép. Đi vắng ít nhất 5 phút, về tới gần cổng thì cổng tự mở. <b>Chỉ tự mở, không tự đóng</b>: đóng cổng phải bấm khi nhìn thấy cổng.</p>
+    <div class="list">
+      <div class="row"><div><b>Tự mở khi về</b><small id="tmT">Đang tắt</small></div><button class="sw" id="tmSw" aria-label="Bật tắt tự mở khi về"></button></div>
+      <div class="row"><div><b>Mở khi thẻ cách cổng</b><small>Gần: chắc chắn hơn. Xa: mở sớm hơn</small></div><div class="seg" id="tmRssi"><button data-v="-65">Gần</button><button data-v="-75" class="on">Vừa</button><button data-v="-85">Xa</button></div></div>
+    </div>
+    <div class="list" id="bleList" style="margin-top:10px"></div>
+    <div id="bleOwner" hidden>
+      <div style="margin-top:10px"><button class="btn" id="bleFind">Tìm thẻ quanh cổng</button></div>
+      <p class="hint" id="bleFindT">Cầm thẻ đứng sát cổng rồi bấm. Bo mạch nghe 20 giây.</p>
+      <div class="list" id="bleFound"></div>
+    </div>
+    <div class="warn">Dùng móc khóa Bluetooth loại rẻ (iTag) cho mỗi người. Điện thoại, nhất là iPhone, tự đổi mã Bluetooth nên không dùng làm thẻ được. Thẻ loại rẻ có thể bị người rành kỹ thuật sao chép mã: đây là bản thử, cân nhắc trước khi dùng lâu dài.</div>
+  </div>
   <form class="add demo-only" id="addF">
     <input id="mName" placeholder="Tên người nhà" maxlength="30" required>
     <select id="mRole"><option>Toàn quyền</option><option>Chỉ mở, đóng</option></select>
@@ -181,7 +209,7 @@ nav button.on{color:var(--gold)}
 </section>
 
 <section class="view set" id="v-cd">
-  <div class="alert info on live-only" style="margin-top:16px">Các cài đặt dưới đây chưa nối với cổng thật, đang là bản xem trước.</div>
+  <div class="alert info on live-only" style="margin-top:16px">Bộ thử đang "bấm hộ" nút trên hộp cổng có sẵn. Mục Kết nối là số thật; học hành trình, đảo chiều, tự đóng, hẹn giờ, chống kẹp vẫn là bản xem trước. Bộ thử chưa lắp cảm biến hồng ngoại nên không có tự đóng.</div>
   <h2 class="sec">Lắp đặt</h2>
   <div class="list">
     <div class="row"><div><b>Học hành trình</b><small id="learnT">Đã học: 20 giây</small></div><button id="learn">Học lại</button></div>
@@ -202,14 +230,16 @@ nav button.on{color:var(--gold)}
   </form>
   <h2 class="sec">An toàn</h2>
   <div class="list">
-    <div class="row"><div><b>Cảm biến hồng ngoại</b><small>Luôn bật, không tắt được</small></div><button class="sw on lock" aria-label="Hồng ngoại luôn bật" disabled></button></div>
+    <div class="row demo-only"><div><b>Cảm biến hồng ngoại</b><small>Luôn bật, không tắt được</small></div><button class="sw on lock" aria-label="Hồng ngoại luôn bật" disabled></button></div>
+    <div class="row live-only"><div><b>Cảm biến hồng ngoại</b><small>Chưa lắp ở bộ thử. Vì vậy cổng không tự đóng, và bấm Đóng phải xác nhận đang nhìn thấy cổng.</small></div></div>
     <div class="row"><div><b>Độ nhạy chống kẹp</b><small id="sensT">Dừng khi dòng vượt 4.0 A</small></div><div class="seg" id="sens"><button data-v="3.5">Cao</button><button data-v="4.0" class="on">Vừa</button><button data-v="4.5">Thấp</button></div></div>
     <div class="row"><div><b>Đèn, còi khi cổng chạy</b><small>Báo cho người xung quanh</small></div><button class="sw on" id="lampSw" aria-label="Đèn còi khi chạy"></button></div>
   </div>
   <h2 class="sec">Kết nối</h2>
   <div class="list">
     <div class="row"><div><b>Wifi ở cổng</b><small id="wifiT">Sóng trung bình, -68 dBm</small></div><div class="sig"><i class="on" style="height:6px"></i><i class="on" style="height:10px"></i><i class="on" style="height:14px"></i><i style="height:18px"></i></div></div>
-    <div class="row"><div><b>Phần mềm bo mạch</b><small id="fwT">Phiên bản 0.1</small></div><button id="fw">Kiểm tra cập nhật</button></div>
+    <div class="row"><div><b>Phần mềm bo mạch</b><small id="fwT">Phiên bản 0.1</small></div><button id="fw" class="demo-only">Kiểm tra cập nhật</button></div>
+    <div class="row live-only"><div><b>Lần cuối bo mạch báo về</b><small id="seenT">Chưa có</small></div></div>
   </div>
   <div class="list live-only"><div class="row"><div><b>Tài khoản</b><small id="acct"></small></div><button id="btnLogout">Đăng xuất</button></div></div>
 </section>
@@ -378,17 +408,35 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
     const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
     const { initializeApp } = await import(SDK + "firebase-app.js");
     const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(SDK + "firebase-auth.js");
-    const { getDatabase, ref, set, push, onValue, query, limitToLast, serverTimestamp } = await import(SDK + "firebase-database.js");
+    const { getDatabase, ref, set, push, remove, onValue, query, limitToLast, serverTimestamp } = await import(SDK + "firebase-database.js");
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
     const TEN = { mo: "Mở cổng", dong: "Đóng cổng", dung: "Dừng cổng" };
     const $ = id => document.getElementById(id);
-    let offset = 0, state = null, lastExecSeen = null, isLive = false;
+    const P = nhanh => ref(db, `devices/${DEVICE}/${nhanh}`);
+    const khoa = email => String(email).trim().toLowerCase().replace(/\./g, ",");
+    const moKhoa = k => String(k).replace(/,/g, ".");
+    let offset = 0, state = null, lastExecSeen = null, isLive = false, laChu = false;
+    let dsCho = {}, dsTen = {}, dsChu = {}, dsThe = {}, cauHinh = {}, logGoc = [], timLuc = 0;
 
     const gio = ts => ts ? new Date(ts).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
     const ngay = ts => ts ? new Date(ts).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "";
+
+    // Tạo một dòng .row bằng DOM (không ghép chuỗi HTML)
+    function dong(chuDau, tieuDe, phu, nut) {
+      const r = document.createElement("div"); r.className = "row";
+      const av = document.createElement("span"); av.className = "av"; av.textContent = chuDau;
+      const d = document.createElement("div");
+      const b = document.createElement("b"); b.textContent = tieuDe;
+      const sm = document.createElement("small"); sm.textContent = phu;
+      d.append(b, sm); r.append(av, d);
+      if (nut) { const bt = document.createElement("button"); bt.textContent = nut.chu; bt.onclick = nut.bam; r.append(bt); }
+      return r;
+    }
+    const chuCai = t => (String(t).trim()[0] || "?").toUpperCase();
+    const tenCua = email => dsTen[khoa(email)] || email;
 
     $("loginWrap").hidden = false;
     $("btnLogin").onclick = async () => {
@@ -404,12 +452,135 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
       const ok = state && state.lastSeen && (Date.now() + offset - state.lastSeen < 90000);
       C.setOnline(!!ok, ok ? "Cổng trực tuyến" : "Cổng mất kết nối");
       C.setButtons(!!ok);
+      if (state && state.lastSeen) {
+        const giay = Math.max(0, Math.round((Date.now() + offset - state.lastSeen) / 1000));
+        $("seenT").textContent = giay < 120 ? giay + " giây trước" : gio(state.lastSeen) + " ngày " + ngay(state.lastSeen);
+      }
     }
     setInterval(capNhatOnline, 5000);
 
+    function veKetNoi() {
+      if (!state) return;
+      if (typeof state.rssi === "number") {
+        const r = state.rssi, vach = r >= -55 ? 4 : r >= -67 ? 3 : r >= -78 ? 2 : 1;
+        $("wifiT").textContent = (vach >= 3 ? "Sóng tốt" : vach === 2 ? "Sóng trung bình" : "Sóng yếu") + ", " + r + " dBm";
+        document.querySelectorAll(".sig i").forEach((x, i) => x.classList.toggle("on", i < vach));
+      }
+      if (state.fw) $("fwT").textContent = "Phiên bản " + state.fw;
+    }
+
+    function veNguoiNha() {
+      const box = $("mLive"); box.textContent = "";
+      const keys = Object.keys(dsCho).filter(k => dsCho[k] === true);
+      keys.sort((x, y) => (dsChu[y] === true) - (dsChu[x] === true));
+      keys.forEach(k => {
+        const email = moKhoa(k), ten = dsTen[k] || "", chu = dsChu[k] === true;
+        const phu = (ten ? email + " · " : "") + (chu ? "Chủ nhà" : "Được mở, đóng cổng");
+        const nut = laChu && !chu ? { chu: "Xóa", bam: () => xoaNguoi(k, email) } : null;
+        box.append(dong(chuCai(ten || email), ten || email, phu, nut));
+      });
+      if (!keys.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa có ai."; box.append(p); }
+      $("addLive").hidden = !laChu;
+    }
+
+    async function xoaNguoi(k, email) {
+      if (!confirm("Xóa " + email + " khỏi danh sách mở cổng?")) return;
+      try { await remove(P("allow/" + k)); await remove(P("ten/" + k)); C.alert("Đã xóa " + email + ".", true); }
+      catch (e) { C.alert("Xóa thất bại: " + (e.code || e.message)); }
+    }
+
+    $("addLive").onsubmit = async e => {
+      e.preventDefault();
+      const email = $("lEmail").value.trim().toLowerCase(), ten = $("lName").value.trim().slice(0, 40);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { C.alert("Gmail chưa đúng."); return; }
+      const k = khoa(email);
+      if (/[$#\[\]\/]/.test(k)) { C.alert("Gmail có ký tự không dùng được."); return; }
+      try {
+        await set(P("allow/" + k), true);
+        if (ten) await set(P("ten/" + k), ten);
+        $("lEmail").value = ""; $("lName").value = "";
+        C.alert("Đã thêm " + (ten || email) + ". Người đó đăng nhập đúng Gmail này là mở được cổng.", true);
+      } catch (e2) { C.alert("Thêm thất bại: " + (e2.code || e2.message)); }
+    };
+
+    function veTuMo() {
+      const bat = cauHinh.tuMo === true, rssi = typeof cauHinh.rssi === "number" ? cauHinh.rssi : -75;
+      $("tmSw").classList.toggle("on", bat);
+      $("tmSw").classList.toggle("lock", !laChu);
+      $("tmT").textContent = (bat ? "Đang bật" : "Đang tắt") + (laChu ? "" : " · chỉ chủ nhà đổi được");
+      [...$("tmRssi").children].forEach(b => b.classList.toggle("on", +b.dataset.v === rssi));
+      const box = $("bleList"); box.textContent = "";
+      const macs = Object.keys(dsThe);
+      macs.forEach(m => {
+        const t = dsThe[m] || {};
+        const nut = laChu ? { chu: "Xóa", bam: () => xoaThe(m, t.ten) } : null;
+        box.append(dong("B", t.ten || "Thẻ", "Thẻ " + m.toUpperCase(), nut));
+      });
+      if (!macs.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa ghép thẻ nào."; box.append(p); }
+      $("bleOwner").hidden = !laChu;
+    }
+
+    $("tmSw").onclick = async () => {
+      if (!laChu) return;
+      const bat = !(cauHinh.tuMo === true);
+      if (bat && !Object.keys(dsThe).length) { C.alert("Ghép ít nhất 1 thẻ Bluetooth trước khi bật.", true); return; }
+      try { await set(P("cauhinh/tuMo"), bat); C.alert(bat ? "Đã bật tự mở khi về. Bo mạch nhận trong khoảng 30 giây." : "Đã tắt tự mở khi về.", true); }
+      catch (e) { C.alert("Lưu thất bại: " + (e.code || e.message)); }
+    };
+    $("tmRssi").onclick = async e => {
+      const v = e.target.dataset.v;
+      if (v === undefined || !laChu) return;
+      try { await set(P("cauhinh/rssi"), +v); } catch (e2) { C.alert("Lưu thất bại: " + (e2.code || e2.message)); }
+    };
+
+    async function xoaThe(mac, ten) {
+      if (!confirm("Xóa thẻ " + (ten || mac) + "? Thẻ này sẽ không mở cổng nữa.")) return;
+      try { await remove(P("ble/" + mac)); } catch (e) { C.alert("Xóa thất bại: " + (e.code || e.message)); }
+    }
+
+    $("bleFind").onclick = async () => {
+      try {
+        await set(P("pair/req"), serverTimestamp());
+        timLuc = Date.now() + offset;
+        $("bleFind").disabled = true;
+        $("bleFindT").textContent = "Bo mạch đang nghe khoảng 20 giây. Cầm thẻ sát cổng, bấm nút trên thẻ nếu có.";
+        $("bleFound").textContent = "";
+        setTimeout(() => {
+          if ($("bleFind").disabled) { $("bleFind").disabled = false; $("bleFindT").textContent = "Không nhận được kết quả. Kiểm tra cổng đang trực tuyến rồi thử lại."; }
+        }, 45000);
+      } catch (e) { C.alert("Gửi yêu cầu thất bại: " + (e.code || e.message)); }
+    };
+
+    function veKetQuaTim(kq) {
+      if (!kq || !timLuc || !kq.ts || kq.ts < timLuc - 5000) return;
+      $("bleFind").disabled = false;
+      const box = $("bleFound"); box.textContent = "";
+      const ds = Array.isArray(kq.list) ? kq.list : Object.values(kq.list || {});
+      const hopLe = ds.filter(x => x && /^([0-9a-f]{2}-){5}[0-9a-f]{2}$/.test(String(x.mac)) && !dsThe[x.mac]);
+      $("bleFindT").textContent = hopLe.length ? "Thẻ của anh chị thường là dòng sóng mạnh nhất (số gần 0 nhất). Bấm Ghép và đặt tên." : "Không thấy thẻ mới nào. Kiểm tra pin thẻ, cầm sát cổng rồi tìm lại.";
+      hopLe.forEach(x => {
+        const tenQB = String(x.ten || "").slice(0, 24);
+        box.append(dong("?", tenQB || "Thiết bị không tên", "Sóng " + x.rssi + " dBm · " + String(x.mac).toUpperCase(), {
+          chu: "Ghép", bam: async () => {
+            const ten = (prompt("Đặt tên cho thẻ này (vd Thẻ anh Nam):", tenQB) || "").trim().slice(0, 40);
+            if (!ten) return;
+            try { await set(P("ble/" + x.mac), { ten }); box.textContent = ""; C.alert("Đã ghép " + ten + ". Bo mạch nhận trong khoảng 30 giây.", true); }
+            catch (e) { C.alert("Ghép thất bại: " + (e.code || e.message)); }
+          }
+        }));
+      });
+    }
+
+    function veLichSu() {
+      C.setLog(logGoc.map(v => {
+        const nguon = v.src === "ble" ? "Tự mở khi về · " + v.by : tenCua(v.by) + " · điện thoại";
+        return { t: gio(v.ts), a: TEN[v.action] || v.action, w: nguon + " · " + ngay(v.ts) };
+      }));
+    }
+
     onAuthStateChanged(auth, user => {
       if (!user) return;
-      onValue(ref(db, `devices/${DEVICE}/state`), s => {
+      onValue(P("state"), s => {
         if (!isLive) { isLive = true; C.enterLive(user.email); }
         state = s.val() || {};
         if (state.lastExec && state.lastExec !== lastExecSeen) {
@@ -418,33 +589,34 @@ renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();r
         } else if (lastExecSeen === null) {
           lastExecSeen = state.lastExec || 0;
         }
-        capNhatOnline();
+        capNhatOnline(); veKetNoi();
       }, () => {
         C.alert("Tài khoản " + user.email + " chưa được cấp quyền mở cổng này. Đang hiển thị bản demo. Gửi email này cho chủ nhà để được thêm.", true);
       });
 
-      onValue(query(ref(db, `devices/${DEVICE}/log`), limitToLast(20)), s => {
-        const items = [];
-        s.forEach(c => { const v = c.val(); items.push({ t: gio(v.ts), a: TEN[v.action] || v.action, w: v.by + " · " + ngay(v.ts) }); });
-        C.setLog(items);
+      onValue(query(P("log"), limitToLast(30)), s => {
+        logGoc = []; s.forEach(c => { logGoc.push(c.val() || {}); }); veLichSu();
       }, () => {});
 
-      onValue(ref(db, `devices/${DEVICE}/allow`), s => {
-        const emails = [];
-        s.forEach(c => { if (c.val() === true) emails.push(c.key.replace(/,/g, ".")); });
-        C.setMembers(emails);
+      onValue(P("owner"), s => {
+        dsChu = s.val() || {}; laChu = dsChu[khoa(user.email)] === true; veNguoiNha(); veTuMo();
       }, () => {});
+      onValue(P("allow"), s => { dsCho = s.val() || {}; veNguoiNha(); }, () => {});
+      onValue(P("ten"), s => { dsTen = s.val() || {}; veNguoiNha(); veLichSu(); }, () => {});
+      onValue(P("ble"), s => { dsThe = s.val() || {}; veTuMo(); }, () => {});
+      onValue(P("cauhinh"), s => { cauHinh = s.val() || {}; veTuMo(); }, () => {});
+      onValue(P("pair/result"), s => veKetQuaTim(s.val()), () => {});
     });
 
     C.send = async a => {
       const user = auth.currentUser;
       if (!user) return;
-      if (a === "dong" && !confirm("Bạn đang nhìn thấy cổng và KHÔNG có người, xe trong vùng cánh quay?")) return;
+      if (a === "dong" && !confirm("Bộ thử chưa có cảm biến hồng ngoại. Bạn đang nhìn thấy cổng và KHÔNG có người, xe trong vùng cánh quay?")) return;
       C.setButtons(false);
       try {
         const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 64);
-        await set(ref(db, `devices/${DEVICE}/cmd`), { action: a, ts: serverTimestamp(), by: user.email, id });
-        await push(ref(db, `devices/${DEVICE}/log`), { action: a, ts: serverTimestamp(), by: user.email });
+        await set(P("cmd"), { action: a, ts: serverTimestamp(), by: user.email, id });
+        await push(P("log"), { action: a, ts: serverTimestamp(), by: user.email, src: "app" });
         C.alert("Đã gửi lệnh " + TEN[a].toLowerCase() + ". Cổng sẽ chạy trong 1–2 giây.", true);
       } catch (e) {
         C.alert("Gửi lệnh thất bại: " + (e.code || e.message));
