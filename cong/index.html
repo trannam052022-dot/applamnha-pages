@@ -553,6 +553,13 @@ draw();requestAnimationFrame(tick);
     const gioiHan = (truong) => typeof goi[truong] === "number" ? goi[truong] : 4;
     let offset = 0, state = null, lastExecSeen = null, isLive = false, laChu = false;
     let dsCho = {}, dsTen = {}, dsChu = {}, dsThe = {}, cauHinh = {}, logGoc = [], timLuc = 0;
+    // Chỗ trong gói: cho_nguoi/{1..n} = khoá người, so_nguoi/{khoá} = "n" (tương tự cho thẻ).
+    // Realtime Database không đếm được số con nên rules giới hạn bằng số chỗ.
+    let soNguoi = {}, choNguoi = {}, soThe = {}, choThe = {};
+    const choTrong = (cho, ds, toiDa) => {
+      for (let i = 1; i <= toiDa; i++) { const v = cho[String(i)]; if (v === undefined || v === null || !ds[v]) return String(i); }
+      return null;
+    };
 
     const gio = ts => ts ? new Date(ts).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
     const ngay = ts => ts ? new Date(ts).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "";
@@ -659,7 +666,7 @@ draw();requestAnimationFrame(tick);
 
     function veNguoiNha() {
       const box = $("mLive"); box.textContent = "";
-      const keys = Object.keys(dsCho).filter(k => dsCho[k] === true);
+      const keys = [...new Set([...Object.keys(dsChu).filter(k => dsChu[k] === true), ...Object.keys(dsCho).filter(k => dsCho[k] === true)])];
       keys.sort((x, y) => (dsChu[y] === true) - (dsChu[x] === true));
       keys.forEach(k => {
         const email = hienSdt(k), ten = dsTen[k] || "", chu = dsChu[k] === true;
@@ -668,8 +675,9 @@ draw();requestAnimationFrame(tick);
         box.append(dong(ten ? chuCai(ten) : "#", ten || email, phu, nut));
       });
       if (!keys.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa có ai."; box.append(p); }
-      const toiDa = gioiHan("soNguoi"), day = keys.length >= toiDa;
-      $("goiNguoiT").textContent = "Gói hiện tại: " + keys.length + "/" + toiDa + " số.";
+      const soDung = keys.filter(k => dsChu[k] !== true).length;
+      const toiDa = gioiHan("soNguoi"), day = soDung >= toiDa || !choTrong(choNguoi, dsCho, toiDa);
+      $("goiNguoiT").textContent = "Người nhà: " + soDung + "/" + toiDa + " số của gói (chủ nhà không tính).";
       $("addLive").hidden = !laChu || day;
       $("goiNguoiDay").hidden = !laChu || !day;
       $("goiNguoiDay").textContent = "Đã đủ " + toiDa + " số của gói. Muốn thêm người, xóa bớt một số hoặc nâng gói (gọi ALN 0909 829 696).";
@@ -678,7 +686,9 @@ draw();requestAnimationFrame(tick);
     async function xoaNguoi(k, email) {
       if (!confirm("Xóa " + email + " khỏi danh sách mở cổng?")) return;
       try {
-        await remove(P("allow/" + k)); await remove(P("ten/" + k));
+        const n = soNguoi[k], xoa = { ["allow/" + k]: null, ["so_nguoi/" + k]: null, ["ten/" + k]: null };
+        if (n && choNguoi[n] === k) xoa["cho_nguoi/" + n] = null;
+        await update(ref(db, `devices/${DEVICE}`), xoa);
         await remove(ref(db, `nguoi_dung/${k}/thiet_bi/${DEVICE}`)).catch(() => {});
         C.alert("Đã xóa " + email + ".", true);
       }
@@ -695,10 +705,13 @@ draw();requestAnimationFrame(tick);
       const k = sdt || khoa(nhap), email = sdt ? hienSdt(sdt) : nhap;
       if (/[$#\[\]\/]/.test(k)) { C.alert("Có ký tự không dùng được."); return; }
       if (dsCho[k] === true) { C.alert(email + " đã có trong danh sách.", true); return; }
-      if (Object.keys(dsCho).filter(x => dsCho[x] === true).length >= gioiHan("soNguoi")) { C.alert("Đã đủ số người của gói. Xóa bớt hoặc nâng gói."); return; }
+      if (dsChu[k] === true) { C.alert(email + " là chủ nhà, đã mở được cổng.", true); return; }
+      const n = choTrong(choNguoi, dsCho, gioiHan("soNguoi"));
+      if (!n) { C.alert("Đã đủ số người của gói. Xóa bớt hoặc nâng gói."); return; }
       try {
-        await set(P("allow/" + k), true);
-        if (ten) await set(P("ten/" + k), ten);
+        const ghi = { ["allow/" + k]: true, ["so_nguoi/" + k]: n, ["cho_nguoi/" + n]: k };
+        if (ten) ghi["ten/" + k] = ten;
+        await update(ref(db, `devices/${DEVICE}`), ghi);
         await set(ref(db, `nguoi_dung/${k}/thiet_bi/${DEVICE}`), true).catch(() => {});
         $("lEmail").value = ""; $("lName").value = "";
         C.alert("Đã thêm " + (ten || email) + ". Người đó đăng nhập bằng số " + email + " là mở được cổng.", true);
@@ -719,7 +732,7 @@ draw();requestAnimationFrame(tick);
         box.append(dong("B", t.ten || "Thẻ", "Thẻ " + m.toUpperCase(), nut));
       });
       if (!macs.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa ghép thẻ nào."; box.append(p); }
-      const toiDaThe = gioiHan("soThe"), dayThe = macs.length >= toiDaThe;
+      const toiDaThe = gioiHan("soThe"), dayThe = macs.length >= toiDaThe || !choTrong(choThe, dsThe, toiDaThe);
       $("bleOwner").hidden = !laChu;
       $("bleFind").hidden = dayThe;
       if (laChu && dayThe) $("bleFindT").textContent = "Đã đủ " + toiDaThe + " thẻ của gói. Muốn thêm thẻ, xóa bớt hoặc nâng gói (gọi ALN 0909 829 696).";
@@ -740,7 +753,9 @@ draw();requestAnimationFrame(tick);
 
     async function xoaThe(mac, ten) {
       if (!confirm("Xóa thẻ " + (ten || mac) + "? Thẻ này sẽ không mở cổng nữa.")) return;
-      try { await remove(P("ble/" + mac)); } catch (e) { C.alert("Xóa thất bại: " + (e.code || e.message)); }
+      const n = soThe[mac], xoa = { ["ble/" + mac]: null, ["so_the/" + mac]: null };
+      if (n && choThe[n] === mac) xoa["cho_the/" + n] = null;
+      try { await update(ref(db, `devices/${DEVICE}`), xoa); } catch (e) { C.alert("Xóa thất bại: " + (e.code || e.message)); }
     }
 
     $("bleFind").onclick = async () => {
@@ -769,7 +784,9 @@ draw();requestAnimationFrame(tick);
           chu: "Ghép", bam: async () => {
             const ten = (prompt("Đặt tên cho thẻ này (vd Thẻ anh Nam):", tenQB) || "").trim().slice(0, 40);
             if (!ten) return;
-            try { await set(P("ble/" + x.mac), { ten }); box.textContent = ""; C.alert("Đã ghép " + ten + ". Bo mạch nhận trong khoảng 30 giây.", true); }
+            const n = choTrong(choThe, dsThe, gioiHan("soThe"));
+            if (!n) { C.alert("Đã đủ số thẻ của gói. Xóa bớt hoặc nâng gói."); return; }
+            try { await update(ref(db, `devices/${DEVICE}`), { ["ble/" + x.mac]: { ten }, ["so_the/" + x.mac]: n, ["cho_the/" + n]: x.mac }); box.textContent = ""; C.alert("Đã ghép " + ten + ". Bo mạch nhận trong khoảng 30 giây.", true); }
             catch (e) { C.alert("Ghép thất bại: " + (e.code || e.message)); }
           }
         }));
@@ -912,6 +929,10 @@ draw();requestAnimationFrame(tick);
       onValue(P("allow"), s => { dsCho = s.val() || {}; veNguoiNha(); }, () => {});
       onValue(P("ten"), s => { dsTen = s.val() || {}; veNguoiNha(); veLichSu(); }, () => {});
       onValue(P("ble"), s => { dsThe = s.val() || {}; veTuMo(); }, () => {});
+      onValue(P("so_nguoi"), s => { soNguoi = s.val() || {}; }, () => {});
+      onValue(P("cho_nguoi"), s => { choNguoi = s.val() || {}; veNguoiNha(); }, () => {});
+      onValue(P("so_the"), s => { soThe = s.val() || {}; }, () => {});
+      onValue(P("cho_the"), s => { choThe = s.val() || {}; veTuMo(); }, () => {});
       onValue(P("goi"), s => { goi = s.val() || {}; veNguoiNha(); veTuMo(); }, () => {});
       onValue(P("cauhinh"), s => { cauHinh = s.val() || {}; veTuMo(); }, () => {});
       onValue(P("pair/result"), s => veKetQuaTim(s.val()), () => {});
