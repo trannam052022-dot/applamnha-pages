@@ -127,12 +127,26 @@ nav button.on{color:var(--gold)}
   <button class="chip" id="net" aria-label="Trạng thái kết nối"><i></i><span id="netT">Có internet</span></button>
 </header>
 <p class="demo" id="modeTxt">Bản demo, chưa kết nối cổng thật. Demo chạy nhanh, thực tế khoảng 20 giây một lần mở.
-  <span id="loginWrap" hidden><br><button class="lk" id="btnLogin">Đăng nhập để điều khiển cổng nhà mình</button></span></p>
+  <span id="loginWrap" hidden><br><button class="lk" id="btnLogin">Đăng nhập bằng số điện thoại để điều khiển cổng nhà mình</button></span></p>
+
+<div class="kh" id="dnBox" hidden>
+  <h2>Đăng nhập bằng số điện thoại</h2>
+  <p>Nhập số điện thoại, ALN gửi mã 6 số qua tin nhắn.</p>
+  <input class="inp" id="dnSdt" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Số điện thoại, vd 0909 123 456" maxlength="16">
+  <button class="btn gold" id="dnGui">Gửi mã</button>
+  <div id="dnBuoc2" hidden>
+    <input class="inp" id="dnMa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Mã 6 số trong tin nhắn">
+    <button class="btn gold" id="dnXac">Xác nhận</button>
+  </div>
+  <p class="hint" id="dnTT"></p>
+  <button class="lk" id="dnGoogle">Đăng nhập Google (dành cho nhân viên ALN)</button>
+  <div id="dnCaptcha"></div>
+</div>
 
 <div class="kh" id="khCard" hidden>
   <h2 id="khTieuDe">Kích hoạt bộ cổng</h2>
   <p id="khMoTa"></p>
-  <button class="btn gold" id="khNut" hidden>Đăng nhập Google để kích hoạt</button>
+  <button class="btn gold" id="khNut" hidden>Đăng nhập bằng số điện thoại để kích hoạt</button>
   <ol id="khWifi" hidden>
     <li>Cắm điện cho hộp mạch ở cổng. Đèn trên mạch nhấp nháy xanh ngọc là đang chờ cài WiFi.</li>
     <li>Quét <b>mã QR thứ hai</b> trên nhãn ("Kết nối WiFi mạch") để điện thoại vào WiFi <b>ALN-CONG-…</b>. Hoặc vào Cài đặt WiFi của điện thoại, chọn tên đó, nhập mật khẩu in trên nhãn.</li>
@@ -217,15 +231,16 @@ nav button.on{color:var(--gold)}
 <section class="view" id="v-nha">
   <h2 class="sec">Người nhà dùng chung</h2>
   <p class="hint demo-only">Dữ liệu mẫu.</p>
-  <p class="hint live-only">Những tài khoản Google được mở, đóng cổng.</p>
+  <p class="hint live-only">Những số điện thoại được mở, đóng cổng. <span id="goiNguoiT"></span></p>
   <div class="list demo-only" id="members"></div>
   <div class="list live-only" id="mLive"></div>
   <form class="addL live-only" id="addLive" hidden>
-    <input class="inp" id="lEmail" type="email" placeholder="Gmail người nhà (vd ten@gmail.com)" maxlength="90" required autocomplete="off">
+    <input class="inp" id="lEmail" type="tel" inputmode="tel" placeholder="Số điện thoại người nhà (vd 0909 123 456)" maxlength="90" required autocomplete="off">
     <input class="inp" id="lName" placeholder="Tên gọi (vd Chị Hoa)" maxlength="40">
     <button class="btn gold" type="submit">Thêm người nhà</button>
-    <p class="hint">Người nhà mở applamnha.vn/cong, đăng nhập đúng Gmail này là dùng được.</p>
+    <p class="hint">Người nhà mở applamnha.vn/cong, đăng nhập bằng đúng số điện thoại này là dùng được.</p>
   </form>
+  <p class="hint live-only" id="goiNguoiDay" hidden></p>
 
   <div class="live-only">
     <h2 class="sec">Tự mở khi về</h2>
@@ -326,6 +341,7 @@ const packs=[
  {n:'Tự mở khi về gần nhà',p:'Điện thoại của người nhà tới gần cổng thì cổng tự mở, khỏi lấy điện thoại ra bấm.'},
  {n:'Camera đàm thoại 2 chiều',p:'Khách bấm chuông, anh chị xem mặt, nói chuyện và mở cổng ngay trên điện thoại.'},
  {n:'Trợ lý AI giọng nói',p:'Ra lệnh mở, đóng bằng giọng nói; nhận ra người thân để mở cổng.'},
+ {n:'Thêm người nhà, thêm thẻ',p:'Gói cơ bản dùng cho 4 số điện thoại và 4 thẻ tự mở. Nhà đông người thì nâng gói để thêm.'},
  {n:'Thuê dùng thử 3 tháng',p:'Dùng thử trước, thích thì mua hẳn, không thích báo trước 1 tháng.'}];
 const liked=new Set();
 const dayOk=d=>{const w=new Date().getDay();return d==='Hằng ngày'||(d==='Thứ 2 – Thứ 6'&&w>0&&w<6)||(d==='Thứ 7, Chủ nhật'&&(w===0||w===6))};
@@ -501,7 +517,7 @@ draw();requestAnimationFrame(tick);
   if (daCauHinh) {
     const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
     const { initializeApp } = await import(SDK + "firebase-app.js");
-    const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword } = await import(SDK + "firebase-auth.js");
+    const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber } = await import(SDK + "firebase-auth.js");
     const { getDatabase, ref, set, push, remove, update, get, onValue, query, limitToLast, serverTimestamp } = await import(SDK + "firebase-database.js");
 
     const app = initializeApp(firebaseConfig);
@@ -524,6 +540,17 @@ draw();requestAnimationFrame(tick);
     })();
     const khoa = email => String(email).trim().toLowerCase().replace(/\./g, ",");
     const moKhoa = k => String(k).replace(/,/g, ".");
+    // Số điện thoại: lưu dạng +84xxxxxxxxx (giống Firebase), hiện dạng 0909 829 696
+    const chuanSdt = v => {
+      let d = String(v || "").replace(/[^0-9+]/g, "");
+      if (d.startsWith("+84")) d = "0" + d.slice(3); else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2);
+      return /^0[35789][0-9]{8}$/.test(d) ? "+84" + d.slice(1) : null;
+    };
+    const hienSdt = k => /^\+84[0-9]{9}$/.test(k) ? ("0" + k.slice(3)).replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3") : moKhoa(k);
+    const danhTinh = u => u.phoneNumber || u.email || "";   // phone trước: khách tỉnh không phải ai cũng có email
+    const khoaCua = u => u.phoneNumber ? u.phoneNumber : khoa(u.email);
+    let goi = {};
+    const gioiHan = (truong) => typeof goi[truong] === "number" ? goi[truong] : 4;
     let offset = 0, state = null, lastExecSeen = null, isLive = false, laChu = false;
     let dsCho = {}, dsTen = {}, dsChu = {}, dsThe = {}, cauHinh = {}, logGoc = [], timLuc = 0;
 
@@ -543,11 +570,42 @@ draw();requestAnimationFrame(tick);
     }
     const chuCai = t => (String(t).trim()[0] || "?").toUpperCase();
     const tenCua = email => dsTen[khoa(email)] || email;
+    const hienNguoi = by => { const k = /^\+84/.test(String(by)) ? String(by) : khoa(by); return dsTen[k] || hienSdt(k); };
 
     $("loginWrap").hidden = false;
-    $("btnLogin").onclick = async () => {
+    // ---------- Đăng nhập bằng số điện thoại (mã OTP qua tin nhắn) ----------
+    auth.languageCode = "vi";
+    let xacNhanOtp = null, rv = null;
+    const moDangNhap = () => { $("dnBox").hidden = false; $("dnSdt").focus(); $("dnBox").scrollIntoView({ block: "center" }); };
+    $("btnLogin").onclick = moDangNhap;
+    $("dnGoogle").onclick = async () => {
       try { await signInWithPopup(auth, new GoogleAuthProvider()); }
       catch (e) { C.alert("Không đăng nhập được: " + (e.code || e.message)); }
+    };
+    $("dnGui").onclick = async () => {
+      const sdt = chuanSdt($("dnSdt").value);
+      if (!sdt) { $("dnTT").textContent = "Số điện thoại chưa đúng. Nhập 10 số, bắt đầu bằng 0."; return; }
+      $("dnGui").disabled = true; $("dnTT").textContent = "Đang gửi mã...";
+      try {
+        if (!rv) rv = new RecaptchaVerifier(auth, "dnCaptcha", { size: "invisible" });
+        xacNhanOtp = await signInWithPhoneNumber(auth, sdt, rv);
+        $("dnBuoc2").hidden = false; $("dnMa").focus();
+        $("dnTT").textContent = "Đã gửi mã tới " + hienSdt(sdt) + ". Mã đến trong vòng 1 phút.";
+      } catch (e) {
+        const ma = e.code || "";
+        $("dnTT").textContent = ma === "auth/too-many-requests" ? "Gửi mã quá nhiều lần. Thử lại sau ít phút."
+          : ma === "auth/invalid-phone-number" ? "Số điện thoại chưa đúng."
+          : "Chưa gửi được mã (" + (ma || e.message) + "). Thử lại, hoặc gọi ALN 0909 829 696.";
+        try { rv && rv.clear(); } catch (e2) {} rv = null;
+      } finally { $("dnGui").disabled = false; }
+    };
+    $("dnXac").onclick = async () => {
+      const ma = $("dnMa").value.replace(/\D/g, "");
+      if (!xacNhanOtp || ma.length !== 6) { $("dnTT").textContent = "Nhập đủ 6 số trong tin nhắn."; return; }
+      $("dnXac").disabled = true;
+      try { await xacNhanOtp.confirm(ma); $("dnBox").hidden = true; }
+      catch (e) { $("dnTT").textContent = e.code === "auth/invalid-verification-code" ? "Mã chưa đúng, kiểm tra lại tin nhắn." : "Mã hết hạn hoặc lỗi (" + (e.code || e.message) + "). Bấm Gửi mã lại."; }
+      finally { $("dnXac").disabled = false; }
     };
     $("btnLogout").onclick = () => signOut(auth).then(() => C.exitLive());
 
@@ -604,13 +662,17 @@ draw();requestAnimationFrame(tick);
       const keys = Object.keys(dsCho).filter(k => dsCho[k] === true);
       keys.sort((x, y) => (dsChu[y] === true) - (dsChu[x] === true));
       keys.forEach(k => {
-        const email = moKhoa(k), ten = dsTen[k] || "", chu = dsChu[k] === true;
+        const email = hienSdt(k), ten = dsTen[k] || "", chu = dsChu[k] === true;
         const phu = (ten ? email + " · " : "") + (chu ? "Chủ nhà" : "Được mở, đóng cổng");
         const nut = laChu && !chu ? { chu: "Xóa", bam: () => xoaNguoi(k, email) } : null;
-        box.append(dong(chuCai(ten || email), ten || email, phu, nut));
+        box.append(dong(ten ? chuCai(ten) : "#", ten || email, phu, nut));
       });
       if (!keys.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa có ai."; box.append(p); }
-      $("addLive").hidden = !laChu;
+      const toiDa = gioiHan("soNguoi"), day = keys.length >= toiDa;
+      $("goiNguoiT").textContent = "Gói hiện tại: " + keys.length + "/" + toiDa + " số.";
+      $("addLive").hidden = !laChu || day;
+      $("goiNguoiDay").hidden = !laChu || !day;
+      $("goiNguoiDay").textContent = "Đã đủ " + toiDa + " số của gói. Muốn thêm người, xóa bớt một số hoặc nâng gói (gọi ALN 0909 829 696).";
     }
 
     async function xoaNguoi(k, email) {
@@ -625,16 +687,21 @@ draw();requestAnimationFrame(tick);
 
     $("addLive").onsubmit = async e => {
       e.preventDefault();
-      const email = $("lEmail").value.trim().toLowerCase(), ten = $("lName").value.trim().slice(0, 40);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { C.alert("Gmail chưa đúng."); return; }
-      const k = khoa(email);
-      if (/[$#\[\]\/]/.test(k)) { C.alert("Gmail có ký tự không dùng được."); return; }
+      const nhap = $("lEmail").value.trim().toLowerCase(), ten = $("lName").value.trim().slice(0, 40);
+      // Số điện thoại; email vẫn nhận cho tài khoản Google cũ
+      const sdt = chuanSdt(nhap);
+      const laEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nhap);
+      if (!sdt && !laEmail) { C.alert("Số điện thoại chưa đúng. Nhập 10 số, bắt đầu bằng 0."); return; }
+      const k = sdt || khoa(nhap), email = sdt ? hienSdt(sdt) : nhap;
+      if (/[$#\[\]\/]/.test(k)) { C.alert("Có ký tự không dùng được."); return; }
+      if (dsCho[k] === true) { C.alert(email + " đã có trong danh sách.", true); return; }
+      if (Object.keys(dsCho).filter(x => dsCho[x] === true).length >= gioiHan("soNguoi")) { C.alert("Đã đủ số người của gói. Xóa bớt hoặc nâng gói."); return; }
       try {
         await set(P("allow/" + k), true);
         if (ten) await set(P("ten/" + k), ten);
         await set(ref(db, `nguoi_dung/${k}/thiet_bi/${DEVICE}`), true).catch(() => {});
         $("lEmail").value = ""; $("lName").value = "";
-        C.alert("Đã thêm " + (ten || email) + ". Người đó đăng nhập đúng Gmail này là mở được cổng.", true);
+        C.alert("Đã thêm " + (ten || email) + ". Người đó đăng nhập bằng số " + email + " là mở được cổng.", true);
       } catch (e2) { C.alert("Thêm thất bại: " + (e2.code || e2.message)); }
     };
 
@@ -652,7 +719,10 @@ draw();requestAnimationFrame(tick);
         box.append(dong("B", t.ten || "Thẻ", "Thẻ " + m.toUpperCase(), nut));
       });
       if (!macs.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa ghép thẻ nào."; box.append(p); }
+      const toiDaThe = gioiHan("soThe"), dayThe = macs.length >= toiDaThe;
       $("bleOwner").hidden = !laChu;
+      $("bleFind").hidden = dayThe;
+      if (laChu && dayThe) $("bleFindT").textContent = "Đã đủ " + toiDaThe + " thẻ của gói. Muốn thêm thẻ, xóa bớt hoặc nâng gói (gọi ALN 0909 829 696).";
     }
 
     $("tmSw").onclick = async () => {
@@ -708,7 +778,7 @@ draw();requestAnimationFrame(tick);
 
     function veLichSu() {
       C.setLog(logGoc.map(v => {
-        const nguon = v.src === "ble" ? "Tự mở khi về · " + v.by : tenCua(v.by) + " · điện thoại";
+        const nguon = v.src === "ble" ? "Tự mở khi về · " + v.by : hienNguoi(v.by) + " · điện thoại";
         return { t: gio(v.ts), a: TEN[v.action] || v.action, w: nguon + " · " + ngay(v.ts) };
       }));
     }
@@ -721,11 +791,11 @@ draw();requestAnimationFrame(tick);
       $("khNut").hidden = !opt.nutDangNhap;
       $("khWifi").hidden = !opt.wifi;
     }
-    $("khNut").onclick = () => $("btnLogin").click();
-    if (kichHoat && !CHE_XUONG) hienKh("Kích hoạt bộ cổng", "Mã bộ cổng: " + kichHoat.dev.toUpperCase() + ". Đăng nhập bằng tài khoản Google của anh/chị. Tài khoản này sẽ là chủ nhà của bộ cổng.", { nutDangNhap: true });
+    $("khNut").onclick = moDangNhap;
+    if (kichHoat && !CHE_XUONG) hienKh("Kích hoạt bộ cổng", "Mã bộ cổng: " + kichHoat.dev.toUpperCase() + ". Đăng nhập bằng số điện thoại của anh/chị. Số này sẽ là chủ nhà của bộ cổng.", { nutDangNhap: true });
 
     async function thuKichHoat(user) {
-      const k = khoa(user.email);
+      const k = khoaCua(user);
       const dev = kichHoat.dev;
       try {
         await update(ref(db, `devices/${dev}`), { [`kich_hoat/${user.uid}`]: kichHoat.ma, [`owner/${k}`]: true });
@@ -743,7 +813,7 @@ draw();requestAnimationFrame(tick);
     }
 
     async function chonThietBi(user) {
-      const k = khoa(user.email);
+      const k = khoaCua(user);
       if (kichHoat) {
         const dev = await thuKichHoat(user);
         if (dev) {
@@ -792,6 +862,7 @@ draw();requestAnimationFrame(tick);
           await signOut(getAuth(app2));
           await set(ref(db, `devices/${dev}/deviceUid`), cred.user.uid);
           await set(ref(db, `devices/${dev}/ma_kh`), ma);
+          await set(ref(db, `devices/${dev}/goi`), { soNguoi: 4, soThe: 4 });
           const tenAp = "ALN-CONG-" + dev.replace(/-/g, "").toUpperCase().slice(-4);
           $("xgDong").textContent = `ALN:${dev}|${email}|${mk}|${mkAp}`;
           $("xgMa").textContent = "Mã bộ cổng: " + dev.toUpperCase();
@@ -815,7 +886,7 @@ draw();requestAnimationFrame(tick);
       DEVICE = await chonThietBi(user);
       C.dev = DEVICE;
       onValue(P("state"), s => {
-        if (!isLive) { isLive = true; C.enterLive(user.email); }
+        if (!isLive) { isLive = true; C.enterLive(hienSdt(khoaCua(user))); }
         state = s.val() || {};
         const lanDau = lastExecSeen === null;
         if (state.lastExec && state.lastExec !== lastExecSeen) {
@@ -828,7 +899,7 @@ draw();requestAnimationFrame(tick);
         dongBoViTriThat();
         capNhatOnline(); veKetNoi();
       }, () => {
-        C.alert("Tài khoản " + user.email + " chưa được cấp quyền mở cổng này. Đang hiển thị bản demo. Gửi email này cho chủ nhà để được thêm.", true);
+        C.alert("Số " + hienSdt(khoaCua(user)) + " chưa được cấp quyền mở cổng này. Đang hiển thị bản demo. Nhờ chủ nhà thêm số này vào mục Người nhà.", true);
       });
 
       onValue(query(P("log"), limitToLast(30)), s => {
@@ -836,11 +907,12 @@ draw();requestAnimationFrame(tick);
       }, () => {});
 
       onValue(P("owner"), s => {
-        dsChu = s.val() || {}; laChu = dsChu[khoa(user.email)] === true; veNguoiNha(); veTuMo();
+        dsChu = s.val() || {}; laChu = dsChu[khoaCua(user)] === true; veNguoiNha(); veTuMo();
       }, () => {});
       onValue(P("allow"), s => { dsCho = s.val() || {}; veNguoiNha(); }, () => {});
       onValue(P("ten"), s => { dsTen = s.val() || {}; veNguoiNha(); veLichSu(); }, () => {});
       onValue(P("ble"), s => { dsThe = s.val() || {}; veTuMo(); }, () => {});
+      onValue(P("goi"), s => { goi = s.val() || {}; veNguoiNha(); veTuMo(); }, () => {});
       onValue(P("cauhinh"), s => { cauHinh = s.val() || {}; veTuMo(); }, () => {});
       onValue(P("pair/result"), s => veKetQuaTim(s.val()), () => {});
     });
@@ -852,8 +924,8 @@ draw();requestAnimationFrame(tick);
       C.setButtons(false);
       try {
         const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 64);
-        await set(P("cmd"), { action: a, ts: serverTimestamp(), by: user.email, id });
-        await push(P("log"), { action: a, ts: serverTimestamp(), by: user.email, src: "app" });
+        await set(P("cmd"), { action: a, ts: serverTimestamp(), by: danhTinh(user), id });
+        await push(P("log"), { action: a, ts: serverTimestamp(), by: danhTinh(user), src: "app" });
         C.alert("Đã gửi lệnh " + TEN[a].toLowerCase() + ". Cổng sẽ chạy trong 1–2 giây.", true);
       } catch (e) {
         C.alert("Gửi lệnh thất bại: " + (e.code || e.message));
