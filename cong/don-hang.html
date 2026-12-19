@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1224">
+<title>Đặt bộ cổng tự động — ALN</title>
+<script src="../aln-esc.js"></script>
+<!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
+<script src="/aln-consent.js?v=5"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5CSL1TF0RC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-5CSL1TF0RC');
+</script>
+<!-- End GA4 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1224;--panel:#111c33;--line:#22304f;--ink:#eef1f7;--mute:#9aa6bf;--gold:#d4a017;--red:#ff5a4f;--ok:#4cc38a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+h1,h2{font-family:Oswald,"Be Vietnam Pro",sans-serif;font-weight:600;line-height:1.25;margin:0}
+.app{max-width:520px;margin:0 auto;padding:16px 16px 80px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+header h1{flex:1;font-size:22px}
+.lk{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0;font:inherit;font-size:14px;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.card h2{font-size:19px;margin-bottom:6px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0}
+label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.inp{width:100%;min-height:46px;font:16px "Be Vietnam Pro",sans-serif;border-radius:12px;border:1px solid var(--line);background:#0d1730;color:var(--ink);padding:8px 12px;margin-top:4px}
+textarea.inp{min-height:70px}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#1a2742;color:var(--ink);padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;margin-top:10px}
+.btn.gold{background:var(--gold);color:#0a1224;border-color:var(--gold);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tabs button{min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#0a1224;border-color:var(--gold)}
+.don{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.don:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.don b{font-size:16px}
+.tt{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;background:#22304f;margin-left:6px}
+.tt.ok{background:#14422e}.tt.cho{background:#4a3a0c}.tt.huy{background:#3a1416}
+.qr{display:block;width:240px;max-width:100%;margin:10px auto;border-radius:12px;background:#fff}
+.ck{font-size:15px}
+.ck li{margin:3px 0}
+.alert{margin-top:12px;border-radius:12px;padding:10px 12px;background:#13283d;border:1px solid #3d6ea8;font-size:15px}
+.alert.loi{background:#3a1416;border-color:var(--red)}
+.so{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.so div{background:#0d1730;border-radius:12px;padding:8px;text-align:center}
+.so b{display:block;font-size:22px;font-family:Oswald,sans-serif}
+.so small{color:var(--mute);font-size:12px}
+.hang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hang .inp{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Bộ cổng tự động</h1>
+    <span class="hint" id="acct"></span>
+    <button class="lk" id="btnLogout" hidden>Thoát</button>
+  </header>
+  <div id="alert" class="alert" hidden></div>
+
+  <!-- Đăng nhập -->
+  <div class="card" id="dnBox" hidden>
+    <h2>Đăng nhập bằng số điện thoại</h2>
+    <p class="hint">Nhập số điện thoại, ALN gửi mã 6 số qua tin nhắn. Đơn hàng gắn với số này.</p>
+    <input class="inp" id="dnSdt" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Số điện thoại, vd 0909 123 456" maxlength="16">
+    <button class="btn gold" id="dnGui">Gửi mã</button>
+    <div id="dnBuoc2" hidden>
+      <input class="inp" id="dnMa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Mã 6 số trong tin nhắn">
+      <button class="btn gold" id="dnXac">Xác nhận</button>
+    </div>
+    <p class="hint" id="dnTT"></p>
+    <button class="lk" id="dnGoogle">Đăng nhập Google (dành cho nhân viên ALN)</button>
+    <div id="dnCaptcha"></div>
+  </div>
+
+  <!-- Khách: đặt hàng -->
+  <section id="vKhach" hidden>
+    <div class="card" id="datCard">
+      <h2>Đặt bộ cổng</h2>
+      <p class="hint" id="datTT"></p>
+      <div id="datForm">
+        <label for="fGoi">Loại bộ</label>
+        <select class="inp" id="fGoi"></select>
+        <label for="fSo">Số bộ</label>
+        <input class="inp" id="fSo" type="number" min="1" max="20" value="1" inputmode="numeric">
+        <label for="fTen">Họ tên người nhận</label>
+        <input class="inp" id="fTen" maxlength="60" autocomplete="name">
+        <label for="fDc">Địa chỉ nhận hàng</label>
+        <textarea class="inp" id="fDc" maxlength="200" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành"></textarea>
+        <label for="fGc">Ghi chú (không bắt buộc)</label>
+        <input class="inp" id="fGc" maxlength="300" placeholder="Vd: cổng 2 cánh, mỗi cánh 1,6 m">
+        <p class="hint" id="fTong"></p>
+        <button class="btn gold" id="fDat">Đặt hàng</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Đơn của tôi</h2>
+      <div id="dsCuaToi"><p class="hint">Chưa có đơn nào.</p></div>
+    </div>
+  </section>
+
+  <!-- Nhân sự: quản trị / đóng gói -->
+  <section id="vNs" hidden>
+    <div class="card">
+      <div class="so" id="soLieu"></div>
+      <p class="hint" id="khoTT"></p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card"><div id="dsNs"></div></div>
+    <div class="card" id="cauHinhCard" hidden>
+      <h2>Bán hàng và kho</h2>
+      <label><input type="checkbox" id="chMo"> Đang mở bán</label>
+      <label for="chCoc">Tiền cọc mỗi đơn (tiền ship), đồng</label>
+      <input class="inp" id="chCoc" inputmode="numeric">
+      <label for="chG1">Giá bộ 1 cánh</label><input class="inp" id="chG1" inputmode="numeric">
+      <label for="chG2">Giá bộ 2 cánh</label><input class="inp" id="chG2" inputmode="numeric">
+      <label for="chG3">Giá nâng cấp thêm cánh 2</label><input class="inp" id="chG3" inputmode="numeric">
+      <label for="chNh">Ngân hàng nhận cọc (mã VietQR, vd ACB, VCB, MB)</label><input class="inp" id="chNh" maxlength="30">
+      <label for="chTk">Số tài khoản</label><input class="inp" id="chTk" inputmode="numeric" maxlength="20">
+      <label for="chChu">Chủ tài khoản</label><input class="inp" id="chChu" maxlength="60">
+      <label for="kho1">Kho: bộ 1 cánh</label><input class="inp" id="kho1" inputmode="numeric">
+      <label for="kho2">Kho: bộ 2 cánh</label><input class="inp" id="kho2" inputmode="numeric">
+      <label for="kho3">Kho: bộ nâng cấp</label><input class="inp" id="kho3" inputmode="numeric">
+      <button class="btn gold" id="chLuu">Lưu</button>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  const firebaseConfig = {
+    apiKey: "AIzaSyDDb3tUpAX5_u--k2BIS75Gi5e87Tp4vwM",
+    authDomain: "aln-cong.firebaseapp.com",
+    databaseURL: "https://aln-cong-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "aln-cong",
+    storageBucket: "aln-cong.firebasestorage.app",
+    messagingSenderId: "797758501292",
+    appId: "1:797758501292:web:6b95e9728c00ed55614a09"
+  };
+  const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
+  const { initializeApp } = await import(SDK + "firebase-app.js");
+  const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, RecaptchaVerifier, signInWithPhoneNumber } = await import(SDK + "firebase-auth.js");
+  const { getDatabase, ref, set, update, push, get, onValue, query, orderByChild, equalTo, serverTimestamp } = await import(SDK + "firebase-database.js");
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app), db = getDatabase(app);
+  auth.languageCode = "vi";
+
+  const $ = id => document.getElementById(id);
+  const TEN_GOI = { mot_canh: "Bộ 1 cánh", hai_canh: "Bộ 2 cánh", nang_cap: "Nâng cấp thêm cánh 2" };
+  const TT = {
+    cho_coc: ["Chờ chuyển cọc", "cho"], khach_bao_ck: ["Đã báo chuyển, chờ xác nhận", "cho"], da_coc: ["Đã nhận cọc, đang đóng gói", "ok"],
+    da_dong_goi: ["Đã đóng gói, chờ gửi", "ok"], da_gui: ["Đã gửi hàng", "ok"], huy: ["Đã huỷ", "huy"]
+  };
+  // Đồ trong hộp — người đóng gói tick theo (giữ khớp với functions/lib.js)
+  const TRONG_HOP = {
+    mot_canh: ["Bo chính trong hộp, dán mã QR kích hoạt", "1 module motor", "1 xilanh 24V", "1 bộ bản mã + ngàm U + chốt rút", "1 cặp cảm biến hồng ngoại", "1 nguồn 24V", "1 remote + bộ thu", "Túi ốc vít, vít nở", "Tờ hướng dẫn + QR kích hoạt"],
+    hai_canh: ["Bo chính trong hộp, dán mã QR kích hoạt", "2 module motor", "2 xilanh 24V", "2 bộ bản mã + ngàm U + chốt rút", "1 cặp cảm biến hồng ngoại", "1 nguồn 24V loại lớn", "1 remote + bộ thu", "Túi ốc vít, vít nở", "Tờ hướng dẫn + QR kích hoạt"],
+    nang_cap: ["1 module motor", "1 xilanh 24V", "1 bộ bản mã + ngàm U + chốt rút", "1 nguồn 24V loại lớn (thay nguồn cũ)", "Túi ốc vít", "Tờ hướng dẫn lắp cánh 2"]
+  };
+  const tien = n => (Number(n) || 0).toLocaleString("vi-VN") + " đ";
+  const so = v => Number(String(v || "").replace(/[^0-9]/g, "")) || 0;
+  const ngayGio = ts => ts ? new Date(ts).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "";
+  const chuanSdt = v => {
+    let d = String(v || "").replace(/[^0-9+]/g, "");
+    if (d.startsWith("+84")) d = "0" + d.slice(3); else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2);
+    return /^0[35789][0-9]{8}$/.test(d) ? "+84" + d.slice(1) : null;
+  };
+  const hienSdt = k => /^\+84[0-9]{9}$/.test(k) ? ("0" + k.slice(3)).replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3") : String(k || "");
+  const maDon = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; const a = new Uint32Array(6); crypto.getRandomValues(a); a.forEach(x => { s += c[x % c.length]; }); return s; };
+  const noiDungCk = d => "CONG " + d.ma;
+  function baoLoi(t, loi) { const a = $("alert"); a.hidden = !t; a.textContent = t || ""; a.className = "alert" + (loi ? " loi" : ""); if (t) a.scrollIntoView({ block: "nearest" }); }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function nut(chu, bam, gold) { const b = el("button", "btn" + (gold ? " gold" : ""), chu); b.type = "button"; b.onclick = bam; return b; }
+
+  let user = null, vai = null, cauhinh = {}, kho = {}, tatCa = {}, cuaToi = {}, tab = "can_coc";
+  const huyLangNghe = [];
+  const nghe = (r, cb) => { const u = onValue(r, cb, e => baoLoi("Không tải được dữ liệu (" + (e.code || e.message) + ").", true)); huyLangNghe.push(u); };
+
+  // ---------- Đăng nhập ----------
+  let xacNhanOtp = null, rv = null;
+  $("dnGoogle").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { baoLoi("Không đăng nhập được: " + (e.code || e.message), true); } };
+  $("dnGui").onclick = async () => {
+    const sdt = chuanSdt($("dnSdt").value);
+    if (!sdt) { $("dnTT").textContent = "Số điện thoại chưa đúng. Nhập 10 số, bắt đầu bằng 0."; return; }
+    $("dnGui").disabled = true; $("dnTT").textContent = "Đang gửi mã...";
+    try {
+      if (!rv) rv = new RecaptchaVerifier(auth, "dnCaptcha", { size: "invisible" });
+      xacNhanOtp = await signInWithPhoneNumber(auth, sdt, rv);
+      $("dnBuoc2").hidden = false; $("dnMa").focus();
+      $("dnTT").textContent = "Đã gửi mã tới " + hienSdt(sdt) + ".";
+    } catch (e) {
+      $("dnTT").textContent = e.code === "auth/too-many-requests" ? "Gửi mã quá nhiều lần. Thử lại sau ít phút." : "Chưa gửi được mã (" + (e.code || e.message) + "). Gọi ALN 0909 829 696.";
+      try { rv && rv.clear(); } catch (e2) {} rv = null;
+    } finally { $("dnGui").disabled = false; }
+  };
+  $("dnXac").onclick = async () => {
+    const ma = $("dnMa").value.replace(/\D/g, "");
+    if (!xacNhanOtp || ma.length !== 6) { $("dnTT").textContent = "Nhập đủ 6 số trong tin nhắn."; return; }
+    $("dnXac").disabled = true;
+    try { await xacNhanOtp.confirm(ma); } catch (e) { $("dnTT").textContent = e.code === "auth/invalid-verification-code" ? "Mã chưa đúng." : "Mã hết hạn hoặc lỗi. Bấm Gửi mã lại."; }
+    finally { $("dnXac").disabled = false; }
+  };
+  $("btnLogout").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async u => {
+    huyLangNghe.splice(0).forEach(f => { try { f(); } catch (e) {} });
+    user = u; vai = null; baoLoi("");
+    $("vKhach").hidden = true; $("vNs").hidden = true;
+    $("dnBox").hidden = !!u; $("btnLogout").hidden = !u;
+    $("acct").textContent = u ? hienSdt(u.phoneNumber || u.email) : "";
+    if (!u) return;
+    if (u.phoneNumber) {
+      try { const s = await get(ref(db, "nhan_su/" + u.phoneNumber)); vai = s.val(); } catch (e) { vai = null; }
+    }
+    if (!vai && u.email) {
+      try { const s = await get(ref(db, "admins/" + u.email.replace(/\./g, ","))); if (s.val() === true) vai = "quan_tri"; } catch (e) {}
+    }
+    nghe(ref(db, "ban_hang/cauhinh"), s => { cauhinh = s.val() || {}; veDat(); veCauHinh(); veNs(); veCuaToi(); });
+    if (vai === "quan_tri" || vai === "dong_goi") moNhanSu(); else moKhach();
+  });
+
+  // ---------- Khách ----------
+  function moKhach() {
+    $("vKhach").hidden = false;
+    if (!user.phoneNumber) { baoLoi("Đặt hàng cần đăng nhập bằng số điện thoại.", true); return; }
+    nghe(query(ref(db, "don_hang"), orderByChild("khach"), equalTo(user.phoneNumber)), s => { cuaToi = s.val() || {}; veCuaToi(); });
+  }
+  function veDat() {
+    const gia = cauhinh.gia || {}, sel = $("fGoi"), cu = sel.value;
+    sel.textContent = "";
+    Object.keys(TEN_GOI).forEach(k => { if (typeof gia[k] === "number") { const o = el("option", "", TEN_GOI[k] + " — " + tien(gia[k])); o.value = k; sel.append(o); } });
+    if (cu && [...sel.options].some(o => o.value === cu)) sel.value = cu;
+    const mo = cauhinh.mo_ban === true && sel.options.length > 0;
+    $("datForm").hidden = !mo;
+    $("datTT").textContent = mo ? "Trả trước tiền cọc (tiền ship) bằng chuyển khoản. Phần còn lại trả khi nhận hàng." : "Hiện chưa mở bán. Anh/chị để lại số qua Zalo 0909 829 696, ALN báo khi có hàng.";
+    tinhTong();
+  }
+  function tinhTong() {
+    const g = (cauhinh.gia || {})[$("fGoi").value], n = Math.max(1, Math.min(20, Math.floor(so($("fSo").value)) || 1));
+    if (typeof g !== "number") { $("fTong").textContent = ""; return; }
+    const coc = Number(cauhinh.coc) || 0;
+    $("fTong").textContent = "Tổng " + tien(g * n) + ". Cọc trước " + tien(coc) + ", trả khi nhận " + tien(Math.max(0, g * n - coc)) + ".";
+  }
+  $("fGoi").onchange = tinhTong; $("fSo").oninput = tinhTong;
+  $("fDat").onclick = async () => {
+    const goi = $("fGoi").value, n = Math.floor(so($("fSo").value)), ten = $("fTen").value.trim(), dc = $("fDc").value.trim(), gc = $("fGc").value.trim();
+    const gia = (cauhinh.gia || {})[goi];
+    if (typeof gia !== "number") return baoLoi("Chọn loại bộ.", true);
+    if (n < 1 || n > 20) return baoLoi("Số bộ từ 1 đến 20.", true);
+    if (ten.length < 2) return baoLoi("Nhập họ tên người nhận.", true);
+    if (dc.length < 10) return baoLoi("Nhập đủ địa chỉ nhận hàng.", true);
+    const don = { khach: user.phoneNumber, ten, dia_chi: dc, goi, so_luong: n, don_gia: gia, tong: gia * n, coc: Number(cauhinh.coc) || 0, trang_thai: "cho_coc", tao_luc: serverTimestamp(), ma: maDon() };
+    if (gc) don.ghi_chu = gc;
+    $("fDat").disabled = true;
+    try {
+      await push(ref(db, "don_hang"), don);
+      $("fTen").value = ""; $("fDc").value = ""; $("fGc").value = "";
+      baoLoi("Đã ghi đơn " + don.ma + ". Chuyển cọc theo mã QR trong mục Đơn của tôi.");
+      if (window.gtag) gtag("event", "aln_cong_dat_hang", { goi, so_luong: n });
+    } catch (e) { baoLoi("Chưa đặt được (" + (e.code || e.message) + "). Tải lại trang rồi thử lại.", true); }
+    finally { $("fDat").disabled = false; }
+  };
+
+  function qrUrl(d) {
+    const tk = cauhinh.tk || {};
+    if (!tk.ngan_hang || !tk.so_tk) return null;
+    return "https://img.vietqr.io/image/" + encodeURIComponent(tk.ngan_hang) + "-" + encodeURIComponent(tk.so_tk) + "-compact2.png?amount=" + encodeURIComponent(d.coc) + "&addInfo=" + encodeURIComponent(noiDungCk(d)) + "&accountName=" + encodeURIComponent(tk.chu_tk || "");
+  }
+  function the(d, id) {
+    const box = el("div", "don");
+    const h = el("div"); h.append(el("b", "", d.ma + " · " + (TEN_GOI[d.goi] || d.goi) + " × " + d.so_luong));
+    const t = TT[d.trang_thai] || [d.trang_thai, ""]; h.append(el("span", "tt " + t[1], t[0]));
+    box.append(h, el("p", "hint", "Tổng " + tien(d.tong) + " · cọc " + tien(d.coc) + " · trả khi nhận " + tien(Math.max(0, d.tong - (d.coc_nhan || d.coc))) + " · đặt " + ngayGio(d.tao_luc)));
+    return box;
+  }
+  function veCuaToi() {
+    const box = $("dsCuaToi"); if (!box) return; box.textContent = "";
+    const ids = Object.keys(cuaToi).sort((a, b) => (cuaToi[b].tao_luc || 0) - (cuaToi[a].tao_luc || 0));
+    if (!ids.length) { box.append(el("p", "hint", "Chưa có đơn nào.")); return; }
+    ids.forEach(id => {
+      const d = cuaToi[id], b = the(d, id);
+      if (d.trang_thai === "cho_coc") {
+        const url = qrUrl(d);
+        if (url) { const img = el("img", "qr"); img.alt = "Mã QR chuyển cọc đơn " + d.ma; img.src = window.alnUrl ? alnUrl(url) : url; b.append(img); }
+        const tk = cauhinh.tk || {};
+        b.append(el("p", "ck", "Chuyển " + tien(d.coc) + (tk.so_tk ? " vào " + tk.ngan_hang + " " + tk.so_tk + " (" + (tk.chu_tk || "") + ")" : "") + ", nội dung: " + noiDungCk(d)));
+        b.append(nut("Tôi đã chuyển khoản", () => doiTT(id, d, "khach_bao_ck"), true), document.createTextNode(" "), nut("Huỷ đơn", () => { if (confirm("Huỷ đơn " + d.ma + "?")) doiTT(id, d, "huy"); }));
+      } else if (d.trang_thai === "khach_bao_ck") {
+        b.append(el("p", "hint", "ALN kiểm tra tài khoản rồi xác nhận, thường trong ngày làm việc."));
+      } else if (d.trang_thai === "da_gui") {
+        b.append(el("p", "ck", "Đã gửi " + (d.nha_xe ? "qua " + d.nha_xe + " " : "") + "· mã vận đơn " + (d.van_don || "")));
+      }
+      box.append(b);
+    });
+  }
+  async function doiTT(id, d, tt, them) {
+    try {
+      await update(ref(db, "don_hang/" + id), Object.assign({ trang_thai: tt, ["luc/" + tt]: serverTimestamp() }, them || {}));
+      baoLoi("Đã cập nhật đơn " + d.ma + ".");
+    } catch (e) { baoLoi("Chưa cập nhật được (" + (e.code || e.message) + ").", true); }
+  }
+
+  // ---------- Nhân sự ----------
+  const TABS = { can_coc: ["Chờ xác nhận cọc", ["khach_bao_ck", "cho_coc"]], dong_goi: ["Cần đóng gói", ["da_coc"]], cho_gui: ["Chờ gửi", ["da_dong_goi"]], da_gui: ["Đã gửi", ["da_gui"]] };
+  function moNhanSu() {
+    $("vNs").hidden = false;
+    $("cauHinhCard").hidden = vai !== "quan_tri";
+    if (vai === "dong_goi") tab = "dong_goi";
+    nghe(ref(db, "don_hang"), s => { tatCa = s.val() || {}; veNs(); });
+    nghe(ref(db, "kho"), s => { kho = s.val() || {}; veNs(); veCauHinh(); });
+  }
+  function veNs() {
+    if ($("vNs").hidden) return;
+    const ds = Object.entries(tatCa);
+    const dem = tts => ds.filter(([, d]) => tts.includes(d.trang_thai)).length;
+    const sl = $("soLieu"); sl.textContent = "";
+    [["Chờ cọc", dem(["cho_coc", "khach_bao_ck"])], ["Cần đóng gói", dem(["da_coc"])], ["Chờ gửi", dem(["da_dong_goi"])]].forEach(([t, n]) => { const c = el("div"); c.append(el("b", "", String(n)), el("small", "", t)); sl.append(c); });
+    $("khoTT").textContent = "Kho: " + Object.keys(TEN_GOI).map(k => TEN_GOI[k] + " " + (kho[k] || 0)).join(" · ");
+    const tb = $("tabs"); tb.textContent = "";
+    Object.keys(TABS).filter(k => vai === "quan_tri" || k !== "can_coc").forEach(k => {
+      const b = el("button", k === tab ? "on" : "", TABS[k][0] + " (" + dem(TABS[k][1]) + ")"); b.type = "button"; b.onclick = () => { tab = k; veNs(); }; tb.append(b);
+    });
+    const box = $("dsNs"); box.textContent = "";
+    const loc = ds.filter(([, d]) => TABS[tab][1].includes(d.trang_thai)).sort((a, b) => (a[1].tao_luc || 0) - (b[1].tao_luc || 0));
+    if (!loc.length) { box.append(el("p", "hint", "Không có đơn nào.")); return; }
+    loc.forEach(([id, d]) => {
+      const b = the(d, id);
+      b.append(el("p", "ck", d.ten + " · " + hienSdt(d.khach) + " · " + d.dia_chi));
+      if (d.ghi_chu) b.append(el("p", "hint", "Ghi chú: " + d.ghi_chu));
+      if (tab === "can_coc") {
+        b.append(el("p", "hint", "Nội dung chuyển khoản cần thấy: " + noiDungCk(d)));
+        b.append(nut("Đã nhận cọc", () => {
+          const v = prompt("Số tiền cọc thực nhận (đồng):", String(d.coc)); if (v === null) return;
+          const n = so(v); if (n <= 0) { baoLoi("Số tiền chưa đúng.", true); return; }
+          doiTT(id, d, "da_coc", { coc_nhan: n });
+        }, true), document.createTextNode(" "), nut("Huỷ đơn", () => { if (confirm("Huỷ đơn " + d.ma + "?")) doiTT(id, d, "huy"); }));
+      } else if (tab === "dong_goi") {
+        if ((kho[d.goi] || 0) < d.so_luong) b.append(el("p", "ck", "Kho chỉ còn " + (kho[d.goi] || 0) + " bộ loại này."));
+        const ul = el("ul", "ck");
+        (TRONG_HOP[d.goi] || []).forEach(t => { const li = el("li"); const lb = el("label"); const cb = el("input"); cb.type = "checkbox"; lb.append(cb, document.createTextNode(" " + t + (d.so_luong > 1 ? " (× " + d.so_luong + " bộ)" : ""))); li.append(lb); ul.append(li); });
+        b.append(el("p", "hint", "Trước khi đóng: cắm điện chạy thử bo, kiểm mã QR đúng, chụp ảnh hộp."), ul);
+        b.append(nut("Đã đóng gói", () => {
+          const thieu = [...ul.querySelectorAll("input")].filter(x => !x.checked).length;
+          if (thieu && !confirm("Còn " + thieu + " mục chưa tick. Vẫn đánh dấu đã đóng gói?")) return;
+          doiTT(id, d, "da_dong_goi");
+        }, true));
+      } else if (tab === "cho_gui") {
+        const nx = el("input", "inp"); nx.placeholder = "Nhà xe / đơn vị giao (vd GHN, Viettel Post)"; nx.maxLength = 60;
+        const vd = el("input", "inp"); vd.placeholder = "Mã vận đơn"; vd.maxLength = 60;
+        b.append(nx, vd, nut("Đã gửi hàng", () => {
+          const v = vd.value.trim(); if (v.length < 4) { baoLoi("Nhập mã vận đơn.", true); return; }
+          doiTT(id, d, "da_gui", { van_don: v, nha_xe: nx.value.trim().slice(0, 60) });
+        }, true));
+      }
+      box.append(b);
+    });
+  }
+  function veCauHinh() {
+    if ($("cauHinhCard").hidden) return;
+    const g = cauhinh.gia || {}, tk = cauhinh.tk || {};
+    const dat = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v === undefined || v === null ? "" : v; };
+    $("chMo").checked = cauhinh.mo_ban === true;
+    dat("chCoc", cauhinh.coc); dat("chG1", g.mot_canh); dat("chG2", g.hai_canh); dat("chG3", g.nang_cap);
+    dat("chNh", tk.ngan_hang); dat("chTk", tk.so_tk); dat("chChu", tk.chu_tk);
+    dat("kho1", kho.mot_canh); dat("kho2", kho.hai_canh); dat("kho3", kho.nang_cap);
+  }
+  $("chLuu").onclick = async () => {
+    const gia = {}; [["mot_canh", "chG1"], ["hai_canh", "chG2"], ["nang_cap", "chG3"]].forEach(([k, id]) => { const n = so($(id).value); if (n) gia[k] = n; });
+    const ch = { mo_ban: $("chMo").checked, coc: so($("chCoc").value), gia };
+    const nh = $("chNh").value.trim().toUpperCase(), stk = $("chTk").value.replace(/\D/g, ""), chu = $("chChu").value.trim().toUpperCase();
+    if (nh || stk || chu) ch.tk = { ngan_hang: nh, so_tk: stk, chu_tk: chu };
+    const k = {}; [["mot_canh", "kho1"], ["hai_canh", "kho2"], ["nang_cap", "kho3"]].forEach(([s, id]) => { k[s] = so($(id).value); });
+    try { await set(ref(db, "ban_hang/cauhinh"), ch); await set(ref(db, "kho"), k); baoLoi("Đã lưu."); }
+    catch (e) { baoLoi("Chưa lưu được (" + (e.code || e.message) + "). Giá từ 100.000 đ, số tài khoản 6–20 số.", true); }
+  };
+</script>
+<!-- ALN-PHAP-NHAN --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"><style id="alnpn-css">.alnpn,.alnpn *{box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;letter-spacing:normal;text-transform:none;text-shadow:none;float:none;background:none;min-width:0}.alnpn{display:block;width:100%;clear:both;position:relative;z-index:0;background:#0b1428;border-top:2px solid #d4a017;color:#cbd5e1;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.5;text-align:left;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;padding:28px 20px 88px}.alnpn-in{max-width:1280px;margin:0 auto;display:grid;gap:22px}.alnpn-brand{display:flex;align-items:center;gap:14px}.alnpn-brand img{display:block;flex:none;width:44px;height:44px;border-radius:10px}.alnpn-ten{font-weight:700;font-size:17px;line-height:1.3;letter-spacing:.03em;color:#fff}.alnpn-sub{margin-top:2px;font-size:13px;line-height:1.4;color:#9fb0c8}.alnpn-muc dt{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:#e0b43a;margin-bottom:6px}.alnpn-muc dt svg{display:block;flex:none;width:16px;height:16px;fill:none;stroke:#e0b43a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.alnpn-muc dd{font-size:15px;font-weight:500;line-height:1.45;color:#f1f5f9}.alnpn-mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;letter-spacing:.02em}.alnpn a{color:#fff;text-decoration:none}.alnpn a:hover,.alnpn a:focus-visible{color:#e0b43a;outline:none}.alnpn-note{font-size:13px;font-weight:400;color:#9fb0c8;margin-left:8px;white-space:nowrap}@media (min-width:768px){.alnpn{padding:26px 28px}.alnpn-in{grid-template-columns:auto auto auto auto;justify-content:space-between;align-items:stretch;gap:0}.alnpn-brand{align-self:center}.alnpn-muc{padding:0 0 0 28px;margin-left:28px;border-left:1px solid rgba(224,180,58,.22)}}@media (min-width:768px) and (max-width:1099px){.alnpn-in{grid-template-columns:auto minmax(0,1fr) auto;justify-content:stretch;row-gap:20px}.alnpn-brand{grid-column:1/-1;align-self:start}.alnpn-muc:nth-child(2){border-left:0;margin-left:0;padding-left:0}}</style><section class="alnpn" aria-label="Thông tin doanh nghiệp"><div class="alnpn-in"><div class="alnpn-brand"><img src="/icon-192.png" alt="" width="44" height="44" loading="lazy"><div><div class="alnpn-ten">CÔNG TY TNHH ALN</div><div class="alnpn-sub">Đơn vị chủ quản website applamnha.vn</div></div></div><dl class="alnpn-muc"><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>Mã số thuế</dt><dd class="alnpn-mono">3502593013</dd></dl><dl class="alnpn-muc"><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Địa chỉ</dt><dd>Khu TTTM Sonadezi 536 Trung Sơn, Ngãi Giao, TP. Hồ Chí Minh</dd></dl><dl class="alnpn-muc"><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Hotline</dt><dd><a class="alnpn-mono" href="tel:0909829696">0909 829 696</a><span class="alnpn-note">KTS Trần Long</span></dd></dl></div></section>
+</body>
+</html>
