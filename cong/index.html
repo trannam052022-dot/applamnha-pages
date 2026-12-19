@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1224">
+<title>Cổng ALN</title>
+<script src="../aln-esc.js"></script>
+<!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
+<script src="/aln-consent.js?v=5"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5CSL1TF0RC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-5CSL1TF0RC');
+</script>
+<!-- End GA4 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1224;--panel:#111c33;--line:#22304f;--ink:#eef1f7;--mute:#9aa6bf;--gold:#d4a017;--red:#ff5a4f;--ok:#4cc38a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Oswald,"Be Vietnam Pro",sans-serif;font-weight:600;line-height:1.22;margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+@media(min-width:600px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+header h1{font-size:22px;flex:1}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;font-size:13px;min-height:36px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.chip.off i{background:var(--red)}
+.demo{margin:0 16px;font-size:13px;color:var(--mute)}
+.lk{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0;font-size:13px}
+main{flex:1;padding:8px 16px 96px}
+.view{display:none}.view.on{display:block}
+body:not(.live) .live-only{display:none!important}
+body.live .demo-only{display:none!important}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-top:12px;padding:8px 8px 0;position:relative}
+.stage svg{width:100%;height:auto;display:block}
+.lamp{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.lamp b{width:12px;height:12px;border-radius:50%;background:#33405e}
+.lamp.on b{background:var(--gold);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+.state{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 6px}
+.state h2{font-size:30px}
+.state span{color:var(--mute);font-size:13px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar div{height:100%;width:0;background:var(--gold)}
+.auto{margin:8px 2px 0;font-size:14px;color:var(--gold);min-height:22px}
+.alert{display:none;margin-top:12px;border-radius:12px;padding:10px 12px;background:#3a1416;border:1px solid var(--red);font-size:15px}
+.alert.on{display:block}
+.alert.info{background:#13283d;border-color:#3d6ea8}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.ctl button{min-height:84px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font:600 20px/1.22 Oswald,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ctl button:disabled{opacity:.5}
+.ctl button svg{width:26px;height:26px}
+.ctl #bOpen,.ctl #bClose{background:var(--gold);color:#0a1224;border-color:var(--gold)}
+.ctl #bStop{background:#2a3657}
+.sim{margin-top:22px}
+.sim p{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.sim div{display:flex;flex-wrap:wrap;gap:8px}
+.sim button{min-height:44px;border-radius:12px;border:1px dashed #3d4c70;background:transparent;padding:8px 12px;font-size:14px}
+.note{margin-top:18px;display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+.note svg{flex:none;width:22px;height:22px;color:var(--gold)}
+.list{margin-top:12px;display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:60px}
+.row .av{flex:none;width:38px;height:38px;border-radius:50%;background:#22304f;display:grid;place-items:center;font-weight:600;color:var(--gold)}
+.row div{flex:1}
+.row b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row small{color:var(--mute);font-size:13px}
+.row button,.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1a2742;padding:8px 14px;font-size:14px}
+.btn.gold{background:var(--gold);color:#0a1224;border-color:var(--gold);font-weight:600}
+.sec{margin:24px 0 4px;font-size:20px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+form.add input,form.add select{min-height:44px;font:16px "Be Vietnam Pro",sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+form.add button{grid-column:1/-1}
+.set .row{justify-content:space-between}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.seg button{min-height:40px;padding:6px 12px;border:0;background:transparent;font-size:14px}
+.seg button.on{background:var(--gold);color:#0a1224;font-weight:600}
+.sw{flex:none;width:52px;height:30px;border-radius:99px;border:0;background:#33405e;position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#eef1f7;transition:left .2s}
+.sw.on{background:var(--gold)}.sw.on::after{left:25px}
+.sw.lock{opacity:.6;cursor:not-allowed}
+.sig{display:flex;gap:3px;align-items:flex-end;height:18px}
+.sig i{width:5px;background:#33405e;border-radius:2px}
+.sig i.on{background:var(--gold)}
+.pk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
+.pk h3{margin:0;font:600 19px/1.22 Oswald,sans-serif}
+.pk p{margin:0;color:var(--mute);font-size:14px}
+.pk .tag{justify-self:start;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:1px 10px}
+.pk button{justify-self:start;margin-top:4px}
+.pk button.done{background:var(--gold);color:#0a1224;border-color:var(--gold);font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:440px}
+nav button{border:0;background:transparent;min-height:62px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Cổng nhà</h1>
+  <button class="chip" id="net" aria-label="Trạng thái kết nối"><i></i><span id="netT">Có internet</span></button>
+</header>
+<p class="demo" id="modeTxt">Bản demo, chưa kết nối cổng thật. Demo chạy nhanh, thực tế khoảng 20 giây một lần mở.
+  <span id="loginWrap" hidden><br><button class="lk" id="btnLogin">Đăng nhập để điều khiển cổng nhà mình</button></span></p>
+
+<main>
+<section class="view on" id="v-cong">
+  <div class="stage">
+    <div class="lamp" id="lamp"><b></b>Đèn, còi báo</div>
+    <svg viewBox="0 0 360 250" aria-label="Sơ đồ cổng nhìn từ trên xuống">
+      <text x="180" y="22" fill="#9aa6bf" font-size="12" text-anchor="middle">SÂN NHÀ</text>
+      <text x="180" y="244" fill="#9aa6bf" font-size="12" text-anchor="middle">ĐƯỜNG</text>
+      <rect x="8" y="196" width="40" height="22" fill="#2a3657"/>
+      <rect x="312" y="196" width="40" height="22" fill="#2a3657"/>
+      <rect x="312" y="168" width="34" height="8" fill="#5d6a88"/>
+      <text x="342" y="160" fill="#9aa6bf" font-size="10" text-anchor="end">bản mã</text>
+      <line x1="48" y1="207" x2="180" y2="207" stroke="#8792ab" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="120" cy="214" r="4" fill="#d4a017"/>
+      <text x="60" y="188" fill="#9aa6bf" font-size="11">cánh chốt cố định</text>
+      <line id="ir" x1="52" y1="226" x2="308" y2="226" stroke="#ff5a4f" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55"/>
+      <text x="300" y="238" fill="#ff8a80" font-size="10" text-anchor="end">tia hồng ngoại</text>
+      <line id="leaf" x1="312" y1="207" x2="180" y2="207" stroke="#d4a017" stroke-width="7" stroke-linecap="round"/>
+      <line id="cyl" x1="342" y1="172" x2="232" y2="207" stroke="#eef1f7" stroke-width="4" stroke-linecap="round"/>
+      <text id="cylT" x="250" y="150" fill="#eef1f7" font-size="11">xilanh</text>
+      <circle cx="312" cy="207" r="5" fill="#eef1f7"/>
+    </svg>
+  </div>
+  <div class="state"><h2 id="st">Đã đóng</h2><span class="mono demo-only" id="amp">Dòng 0.0 A</span></div>
+  <div class="bar"><div id="prog"></div></div>
+  <p class="hint live-only">Vị trí cánh là ước tính theo thời gian chạy, chưa có cảm biến vị trí.</p>
+  <p class="auto" id="auto"></p>
+  <div class="alert" id="alert"></div>
+  <div class="ctl">
+    <button id="bOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>Mở</button>
+    <button id="bStop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>Dừng</button>
+    <button id="bClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>Đóng</button>
+  </div>
+  <div class="sim demo-only">
+    <p>Thử tình huống an toàn (chỉ có trong demo)</p>
+    <div>
+      <button id="sIr">Người đi ngang qua cổng</button>
+      <button id="sPinch">Cánh vướng vật cản</button>
+    </div>
+  </div>
+  <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Cúp điện: rút chốt ở bản mã là mở tay bình thường. Mất internet: nút bấm và remote ở cổng vẫn dùng được.</span></div>
+</section>
+
+<section class="view" id="v-nha">
+  <h2 class="sec">Người nhà dùng chung</h2>
+  <p class="hint demo-only">Dữ liệu mẫu.</p>
+  <p class="hint live-only">Những tài khoản Google được mở cổng. Bản thử: chủ nhà thêm người trong Firebase.</p>
+  <div class="list" id="members"></div>
+  <form class="add demo-only" id="addF">
+    <input id="mName" placeholder="Tên người nhà" maxlength="30" required>
+    <select id="mRole"><option>Toàn quyền</option><option>Chỉ mở, đóng</option></select>
+    <button class="btn gold" type="submit">Thêm người nhà</button>
+  </form>
+  <h2 class="sec">Remote</h2>
+  <p class="hint">Phụ kiện mua thêm, không bắt buộc.</p>
+  <div class="list demo-only" id="remotes"></div>
+  <div class="demo-only" style="margin-top:10px"><button class="btn" id="pair">Ghép remote mới</button></div>
+  <p class="hint live-only">Remote đang ghép trực tiếp vào hộp điều khiển ở cổng, vẫn dùng song song với điện thoại.</p>
+</section>
+
+<section class="view" id="v-ls">
+  <h2 class="sec">Lịch sử gần đây</h2>
+  <p class="hint demo-only">Dòng có dấu * là dữ liệu mẫu.</p>
+  <div class="list" id="log"></div>
+</section>
+
+<section class="view set" id="v-cd">
+  <div class="alert info on live-only" style="margin-top:16px">Các cài đặt dưới đây chưa nối với cổng thật, đang là bản xem trước.</div>
+  <h2 class="sec">Lắp đặt</h2>
+  <div class="list">
+    <div class="row"><div><b>Học hành trình</b><small id="learnT">Đã học: 20 giây</small></div><button id="learn">Học lại</button></div>
+    <div class="row"><div><b>Đảo chiều motor</b><small>Cánh chạy ngược thì bật, khỏi đấu lại dây</small></div><button class="sw" id="rev" aria-label="Đảo chiều motor"></button></div>
+    <div class="row"><div><b>Cánh thứ 2</b><small>Đang chốt cố định, mở tay khi cần</small></div><button id="leaf2">Gói nâng cấp</button></div>
+  </div>
+  <h2 class="sec">Tự mở, tự đóng</h2>
+  <p class="hint">Cổng chỉ tự đóng khi tia hồng ngoại thông. Có người đi qua thì đếm lại từ đầu.</p>
+  <div class="list">
+    <div class="row"><div><b>Tự đóng sau khi mở</b><small id="autoT">Đang tắt</small></div><div class="seg" id="autoSeg"><button data-v="0" class="on">Tắt</button><button data-v="30">30s</button><button data-v="60">1p</button><button data-v="180">3p</button></div></div>
+  </div>
+  <div class="list" id="sched" style="margin-top:10px"></div>
+  <form class="add" id="schF">
+    <input id="sTime" type="time" value="17:30" required aria-label="Giờ">
+    <select id="sAct" aria-label="Việc"><option>Mở cổng</option><option>Đóng cổng</option></select>
+    <select id="sDay" aria-label="Ngày" style="grid-column:1/-1"><option>Hằng ngày</option><option>Thứ 2 – Thứ 6</option><option>Thứ 7, Chủ nhật</option></select>
+    <button class="btn gold" type="submit">Thêm hẹn giờ</button>
+  </form>
+  <h2 class="sec">An toàn</h2>
+  <div class="list">
+    <div class="row"><div><b>Cảm biến hồng ngoại</b><small>Luôn bật, không tắt được</small></div><button class="sw on lock" aria-label="Hồng ngoại luôn bật" disabled></button></div>
+    <div class="row"><div><b>Độ nhạy chống kẹp</b><small id="sensT">Dừng khi dòng vượt 4.0 A</small></div><div class="seg" id="sens"><button data-v="3.5">Cao</button><button data-v="4.0" class="on">Vừa</button><button data-v="4.5">Thấp</button></div></div>
+    <div class="row"><div><b>Đèn, còi khi cổng chạy</b><small>Báo cho người xung quanh</small></div><button class="sw on" id="lampSw" aria-label="Đèn còi khi chạy"></button></div>
+  </div>
+  <h2 class="sec">Kết nối</h2>
+  <div class="list">
+    <div class="row"><div><b>Wifi ở cổng</b><small id="wifiT">Sóng trung bình, -68 dBm</small></div><div class="sig"><i class="on" style="height:6px"></i><i class="on" style="height:10px"></i><i class="on" style="height:14px"></i><i style="height:18px"></i></div></div>
+    <div class="row"><div><b>Phần mềm bo mạch</b><small id="fwT">Phiên bản 0.1</small></div><button id="fw">Kiểm tra cập nhật</button></div>
+  </div>
+  <div class="list live-only"><div class="row"><div><b>Tài khoản</b><small id="acct"></small></div><button id="btnLogout">Đăng xuất</button></div></div>
+</section>
+
+<section class="view" id="v-mr">
+  <h2 class="sec">Gói mở rộng</h2>
+  <p class="hint">Sắp có. Bấm "Tôi quan tâm" để ALN biết nên làm gói nào trước. Lựa chọn hiện chỉ lưu trên máy này.</p>
+  <div class="list" id="packs"></div>
+</section>
+</main>
+
+<nav><div>
+  <button data-v="v-cong" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20V8h3v12M18 20V8h3v12M6 11h12M6 16h12"/></svg>Cổng</button>
+  <button data-v="v-nha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 010 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>Người nhà</button>
+  <button data-v="v-ls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lịch sử</button>
+  <button data-v="v-mr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13v8M13 17h8"/></svg>Mở rộng</button>
+  <button data-v="v-cd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Cài đặt</button>
+</div></nav>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const C=window.CONG={live:false,send:null};
+let SPEED=1/8;
+let pos=0,dir=0,amp=0,online=true,lampOn=true,limit=4.0,rev=false,timer=null,learning=false,autoSec=0,cd=null,lastMin=now();
+const sched=[{t:'06:30',a:'Mở cổng',d:'Thứ 2 – Thứ 6',on:true},{t:'22:00',a:'Đóng cổng',d:'Hằng ngày',on:true}];
+const packs=[
+ {n:'Cánh thứ 2',p:'Lắp thêm 1 xilanh cho cánh đang chốt cố định. Bo mạch đã chừa sẵn kênh 2, không cần đổi bo.'},
+ {n:'Nâng cấp xilanh ngoài trời',p:'Xilanh IP65, chống nắng mưa, dùng bền hơn khi cổng không có mái che.'},
+ {n:'Tự mở khi về gần nhà',p:'Điện thoại của người nhà tới gần cổng thì cổng tự mở, khỏi lấy điện thoại ra bấm.'},
+ {n:'Camera đàm thoại 2 chiều',p:'Khách bấm chuông, anh chị xem mặt, nói chuyện và mở cổng ngay trên điện thoại.'},
+ {n:'Trợ lý AI giọng nói',p:'Ra lệnh mở, đóng bằng giọng nói; nhận ra người thân để mở cổng.'},
+ {n:'Thuê dùng thử 3 tháng',p:'Dùng thử trước, thích thì mua hẳn, không thích báo trước 1 tháng.'}];
+const liked=new Set();
+const dayOk=d=>{const w=new Date().getDay();return d==='Hằng ngày'||(d==='Thứ 2 – Thứ 6'&&w>0&&w<6)||(d==='Thứ 7, Chủ nhật'&&(w===0||w===6))};
+
+const members=[{n:'Anh Minh',r:'Chủ nhà'},{n:'Chị Hoa',r:'Toàn quyền'},{n:'Bé Na',r:'Chỉ mở, đóng'}];
+const remotes=['Remote 1 (xe máy)','Remote 2 (cầm tay)'];
+const log=[{t:'06:45',w:'Anh Minh · điện thoại',a:'Mở cổng',s:1},{t:'06:47',w:'Tự đóng sau khi xe ra',a:'Đóng cổng',s:1},{t:'11:20',w:'Remote 2',a:'Mở cổng',s:1},{t:'11:22',w:'Bé Na · điện thoại',a:'Đóng cổng',s:1}];
+
+function renderMembers(){$('members').innerHTML=members.map((m,i)=>`<div class="row"><span class="av">${eH((m.n.trim().split(/[ @]/)[0][0]||'?').toUpperCase())}</span><div><b>${eH(m.n)}</b><small>${eH(m.r)}</small></div>${i&&!C.live?`<button data-i="${i}">Xóa</button>`:''}</div>`).join('')}
+function renderRemotes(){$('remotes').innerHTML=remotes.map(r=>`<div class="row"><span class="av">R</span><div><b>${eH(r)}</b><small>Đã ghép</small></div></div>`).join('')}
+function renderLog(){$('log').innerHTML=log.length?log.slice().reverse().map(l=>`<div class="row"><span class="av mono" style="font-size:12px">${eH(l.t)}</span><div><b>${eH(l.a)}${l.s?' *':''}</b><small>${eH(l.w)}</small></div></div>`).join(''):'<p class="hint">Chưa có thao tác nào.</p>'}
+function addLog(a,w){if(C.live)return;log.push({t:now(),w:w||'Bạn · điện thoại',a});renderLog()}
+
+function alertMsg(m,info){const el=$('alert');el.textContent=m;el.className='alert on'+(info?' info':'');clearTimeout(alertMsg.t);alertMsg.t=setTimeout(()=>el.className='alert',6000)}
+
+function draw(){
+  const th=pos*Math.PI/2,L=132,hx=312,hy=207;
+  const ex=hx-L*Math.cos(th),ey=hy-L*Math.sin(th);
+  $('leaf').setAttribute('x2',ex.toFixed(1));$('leaf').setAttribute('y2',ey.toFixed(1));
+  const k=.6,cx=hx-L*k*Math.cos(th),cy=hy-L*k*Math.sin(th);
+  $('cyl').setAttribute('x2',cx.toFixed(1));$('cyl').setAttribute('y2',cy.toFixed(1));
+  $('prog').style.width=(pos*100).toFixed(0)+'%';
+  $('st').textContent=dir>0?'Đang mở':dir<0?'Đang đóng':pos>=1?'Đã mở':pos<=0?'Đã đóng':'Đã dừng giữa chừng';
+  $('amp').textContent='Dòng '+amp.toFixed(1)+' A';
+  $('lamp').className='lamp'+(dir&&lampOn?' on':'');
+}
+let last=0;
+function tick(t){
+  const dt=last?Math.min((t-last)/1000,.1):0;last=t;
+  if(dir){
+    pos+=dir*SPEED*dt;amp=C.live?0:2+Math.random()*.4;
+    if(pos>=1||pos<=0){pos=Math.max(0,Math.min(1,pos));const d=dir;dir=0;amp=0;addLog(d>0?'Mở xong':'Đóng xong','Bo mạch · công tắc hành trình');if(learning)learnStep(d);else if(d>0&&autoSec&&!C.live)cd=autoSec}
+  }
+  if(cd!==null&&!dir){cd-=dt*5;if(cd<=0){cd=null;go(-1,'Tự đóng')}}
+  $('auto').textContent=cd!==null?'Tự đóng sau '+Math.ceil(cd)+' giây · bấm Dừng để giữ cổng mở':'';
+  const n=now();if(n!==lastMin){lastMin=n;if(!C.live)sched.forEach(s=>{if(s.on&&s.t===n&&dayOk(s.d))go(s.a==='Mở cổng'?1:-1,'Hẹn giờ '+s.t)})}
+  draw();requestAnimationFrame(tick);
+}
+function go(d,who){if((d>0&&pos>=1)||(d<0&&pos<=0))return;clearTimeout(timer);cd=null;dir=d;addLog(d>0?'Mở cổng':'Đóng cổng',who)}
+function stop(who){if(!dir){if(cd!==null){cd=null;addLog('Giữ cổng mở, hủy tự đóng',who)}return}dir=0;amp=0;addLog('Dừng cổng',who)}
+function renderSched(){$('sched').innerHTML=sched.map((s,i)=>`<div class="row"><span class="av mono" style="font-size:12px">${eH(s.t)}</span><div><b>${eH(s.a)}</b><small>${eH(s.d)}</small></div><button class="sw${s.on?' on':''}" data-t="${i}" aria-label="Bật tắt hẹn giờ"></button><button data-x="${i}">Xóa</button></div>`).join('')}
+function renderPacks(){$('packs').innerHTML=packs.map((p,i)=>`<div class="pk"><span class="tag">Sắp có</span><h3>${eH(p.n)}</h3><p>${eH(p.p)}</p><button class="btn${liked.has(i)?' done':''}" data-k="${i}">${liked.has(i)?'Đã ghi nhận':'Tôi quan tâm'}</button></div>`).join('')}
+$('sched').onclick=e=>{const t=e.target.dataset.t,x=e.target.dataset.x;if(t!==undefined){sched[t].on=!sched[t].on;renderSched()}if(x!==undefined){sched.splice(+x,1);renderSched()}};
+$('schF').onsubmit=e=>{e.preventDefault();const t=$('sTime').value;if(!t)return;sched.push({t,a:$('sAct').value,d:$('sDay').value,on:true});sched.sort((a,b)=>a.t.localeCompare(b.t));renderSched();addLog('Thêm hẹn giờ '+t)};
+$('autoSeg').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;autoSec=+v;[...$('autoSeg').children].forEach(b=>b.classList.toggle('on',b===e.target));$('autoT').textContent=autoSec?'Tự đóng sau '+(autoSec<60?autoSec+' giây':autoSec/60+' phút')+' khi lối đi trống':'Đang tắt';if(!autoSec)cd=null};
+$('packs').onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;liked.has(+k)?liked.delete(+k):liked.add(+k);renderPacks()};
+
+$('bOpen').onclick=()=>C.live?C.send('mo'):go(1);
+$('bClose').onclick=()=>C.live?C.send('dong'):go(-1);
+$('bStop').onclick=()=>C.live?C.send('dung'):stop();
+
+$('sIr').onclick=()=>{
+  const ir=$('ir');ir.setAttribute('opacity','1');ir.setAttribute('stroke-width','3');
+  setTimeout(()=>{ir.setAttribute('opacity','.55');ir.setAttribute('stroke-width','1.5')},2000);
+  if(dir<0){dir=0;amp=0;addLog('Hồng ngoại bị chắn, cổng dừng và mở lại','Bo mạch · an toàn');alertMsg('Có người hoặc xe đi qua. Cổng đã dừng và tự mở lại.');timer=setTimeout(()=>{dir=1},600)}
+  else if(cd!==null){cd=autoSec;alertMsg('Có người đi qua. Đếm lại thời gian tự đóng từ đầu.',true)}
+  else alertMsg('Tia hồng ngoại đang bị chắn. Cổng sẽ không đóng cho tới khi lối đi trống.',true);
+};
+$('sPinch').onclick=()=>{
+  if(!dir){alertMsg('Hãy bấm Mở hoặc Đóng trước, rồi thử tình huống vướng vật cản.',true);return}
+  const d=dir;dir=0;amp=limit+0.6;draw();
+  addLog('Phát hiện kẹp ('+amp.toFixed(1)+' A), cổng dừng và lùi lại','Bo mạch · chống kẹp');
+  alertMsg('Cánh bị vướng: dòng tăng lên '+amp.toFixed(1)+' A, vượt ngưỡng '+limit.toFixed(1)+' A. Cổng đã dừng và lùi lại một đoạn.');
+  setTimeout(()=>{dir=-d;timer=setTimeout(()=>{dir=0;amp=0},900)},300);
+};
+
+$('net').onclick=()=>{if(C.live)return;online=!online;$('net').classList.toggle('off',!online);$('netT').textContent=online?'Có internet':'Mất internet';
+  alertMsg(online?'Đã có internet trở lại. Điều khiển được từ mọi nơi.':'Mất internet: vẫn điều khiển được bằng nút bấm và remote ở cổng.',true)};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+  scrollTo(0,0);
+});
+
+$('members').onclick=e=>{const i=e.target.dataset.i;if(i){members.splice(+i,1);renderMembers()}};
+$('addF').onsubmit=e=>{e.preventDefault();const n=$('mName').value.trim();if(!n)return;members.push({n,r:$('mRole').value});$('mName').value='';renderMembers();addLog('Thêm người nhà: '+n)};
+$('pair').onclick=()=>{const b=$('pair');b.disabled=true;b.textContent='Bấm nút bất kỳ trên remote...';setTimeout(()=>{remotes.push('Remote '+(remotes.length+1));renderRemotes();b.disabled=false;b.textContent='Ghép remote mới';addLog('Ghép remote mới')},2000)};
+
+$('rev').onclick=()=>{rev=!rev;$('rev').classList.toggle('on',rev);addLog(rev?'Bật đảo chiều motor':'Tắt đảo chiều motor')};
+$('lampSw').onclick=()=>{lampOn=!lampOn;$('lampSw').classList.toggle('on',lampOn)};
+$('sens').onclick=e=>{const v=e.target.dataset.v;if(!v)return;limit=+v;[...$('sens').children].forEach(b=>b.classList.toggle('on',b===e.target));$('sensT').textContent='Dừng khi dòng vượt '+limit.toFixed(1)+' A'};
+$('leaf2').onclick=()=>document.querySelector('nav button[data-v="v-mr"]').click();
+$('fw').onclick=()=>{$('fwT').textContent='Đang kiểm tra...';setTimeout(()=>$('fwT').textContent='Phiên bản 0.1 · đã mới nhất',1200)};
+
+function learnStep(d){if(d>0){setTimeout(()=>{dir=-1},500)}else{learning=false;$('learnT').textContent='Đã học: 20 giây · vừa học lại lúc '+now();$('learn').disabled=false}}
+$('learn').onclick=()=>{if(dir||C.live)return;learning=true;$('learn').disabled=true;$('learnT').textContent='Đang học: cổng tự mở hết rồi đóng hết...';document.querySelector('nav button').click();alertMsg('Đang học hành trình. Giữ lối đi trống.',true);if(pos>=1){dir=-1;learning=true;learnStep.closing=1}else dir=1};
+
+/* ---- Cầu nối cho chế độ cổng thật ---- */
+C.alert=alertMsg;
+C.enterLive=email=>{
+  C.live=true;SPEED=1/20;dir=0;cd=null;amp=0;learning=false;
+  document.body.classList.add('live');
+  $('modeTxt').textContent='Đang điều khiển cổng thật.';
+  $('acct').textContent=email;
+  members.length=0;log.length=0;renderMembers();renderLog();
+};
+C.exitLive=()=>{location.reload()};
+C.motion=a=>{
+  if(a==='dung'){dir=0;return}
+  const d=a==='mo'?1:-1;
+  if((d>0&&pos>=1)||(d<0&&pos<=0))pos=d>0?0:1;   // vị trí cũ không rõ -> chạy hết hành trình
+  dir=d;
+};
+C.setOnline=(ok,txt)=>{$('net').classList.toggle('off',!ok);$('netT').textContent=txt};
+C.setLog=items=>{log.length=0;items.forEach(x=>log.push(x));renderLog()};
+C.setMembers=emails=>{members.length=0;emails.forEach(e=>members.push({n:e,r:'Được mở, đóng cổng'}));renderMembers()};
+C.setButtons=on=>{['bOpen','bStop','bClose'].forEach(id=>$(id).disabled=!on)};
+
+renderMembers();renderRemotes();renderLog();renderSched();renderPacks();draw();requestAnimationFrame(tick);
+}
+</script>
+
+<script type="module">
+  // ====== DÁN CẤU HÌNH FIREBASE CỦA PROJECT THỬ NGHIỆM VÀO ĐÂY ======
+  const firebaseConfig = {
+    apiKey: "DAN_API_KEY",
+    authDomain: "TEN-PROJECT.firebaseapp.com",
+    databaseURL: "https://TEN-PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "TEN-PROJECT",
+    appId: "DAN_APP_ID"
+  };
+  const DEVICE = "cong-nha";   // mã thiết bị, trùng với code ESP32
+  // =================================================================
+
+  const C = window.CONG;
+  const daCauHinh = !firebaseConfig.apiKey.startsWith("DAN_");
+
+  if (daCauHinh) {
+    const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
+    const { initializeApp } = await import(SDK + "firebase-app.js");
+    const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(SDK + "firebase-auth.js");
+    const { getDatabase, ref, set, push, onValue, query, limitToLast, serverTimestamp } = await import(SDK + "firebase-database.js");
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const TEN = { mo: "Mở cổng", dong: "Đóng cổng", dung: "Dừng cổng" };
+    const $ = id => document.getElementById(id);
+    let offset = 0, state = null, lastExecSeen = null, isLive = false;
+
+    const gio = ts => ts ? new Date(ts).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
+    const ngay = ts => ts ? new Date(ts).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) : "";
+
+    $("loginWrap").hidden = false;
+    $("btnLogin").onclick = async () => {
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { C.alert("Không đăng nhập được: " + (e.code || e.message)); }
+    };
+    $("btnLogout").onclick = () => signOut(auth).then(() => C.exitLive());
+
+    onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+
+    function capNhatOnline() {
+      if (!isLive) return;
+      const ok = state && state.lastSeen && (Date.now() + offset - state.lastSeen < 90000);
+      C.setOnline(!!ok, ok ? "Cổng trực tuyến" : "Cổng mất kết nối");
+      C.setButtons(!!ok);
+    }
+    setInterval(capNhatOnline, 5000);
+
+    onAuthStateChanged(auth, user => {
+      if (!user) return;
+      onValue(ref(db, `devices/${DEVICE}/state`), s => {
+        if (!isLive) { isLive = true; C.enterLive(user.email); }
+        state = s.val() || {};
+        if (state.lastExec && state.lastExec !== lastExecSeen) {
+          if (lastExecSeen !== null && state.lastCmd) C.motion(state.lastCmd);
+          lastExecSeen = state.lastExec;
+        } else if (lastExecSeen === null) {
+          lastExecSeen = state.lastExec || 0;
+        }
+        capNhatOnline();
+      }, () => {
+        C.alert("Tài khoản " + user.email + " chưa được cấp quyền mở cổng này. Đang hiển thị bản demo. Gửi email này cho chủ nhà để được thêm.", true);
+      });
+
+      onValue(query(ref(db, `devices/${DEVICE}/log`), limitToLast(20)), s => {
+        const items = [];
+        s.forEach(c => { const v = c.val(); items.push({ t: gio(v.ts), a: TEN[v.action] || v.action, w: v.by + " · " + ngay(v.ts) }); });
+        C.setLog(items);
+      }, () => {});
+
+      onValue(ref(db, `devices/${DEVICE}/allow`), s => {
+        const emails = [];
+        s.forEach(c => { if (c.val() === true) emails.push(c.key.replace(/,/g, ".")); });
+        C.setMembers(emails);
+      }, () => {});
+    });
+
+    C.send = async a => {
+      const user = auth.currentUser;
+      if (!user) return;
+      if (a === "dong" && !confirm("Bạn đang nhìn thấy cổng và KHÔNG có người, xe trong vùng cánh quay?")) return;
+      C.setButtons(false);
+      try {
+        const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 64);
+        await set(ref(db, `devices/${DEVICE}/cmd`), { action: a, ts: serverTimestamp(), by: user.email, id });
+        await push(ref(db, `devices/${DEVICE}/log`), { action: a, ts: serverTimestamp(), by: user.email });
+        C.alert("Đã gửi lệnh " + TEN[a].toLowerCase() + ". Cổng sẽ chạy trong 1–2 giây.", true);
+      } catch (e) {
+        C.alert("Gửi lệnh thất bại: " + (e.code || e.message));
+      }
+      setTimeout(capNhatOnline, 1500);
+    };
+  }
+</script>
+<!-- ALN-PHAP-NHAN --><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap"><style id="alnpn-css">.alnpn,.alnpn *{box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;letter-spacing:normal;text-transform:none;text-shadow:none;float:none;background:none;min-width:0}.alnpn{display:block;width:100%;clear:both;position:relative;z-index:0;background:#0b1428;border-top:2px solid #d4a017;color:#cbd5e1;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.5;text-align:left;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;padding:28px 20px 88px}.alnpn-in{max-width:1280px;margin:0 auto;display:grid;gap:22px}.alnpn-brand{display:flex;align-items:center;gap:14px}.alnpn-brand img{display:block;flex:none;width:44px;height:44px;border-radius:10px}.alnpn-ten{font-weight:700;font-size:17px;line-height:1.3;letter-spacing:.03em;color:#fff}.alnpn-sub{margin-top:2px;font-size:13px;line-height:1.4;color:#9fb0c8}.alnpn-muc dt{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:#e0b43a;margin-bottom:6px}.alnpn-muc dt svg{display:block;flex:none;width:16px;height:16px;fill:none;stroke:#e0b43a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.alnpn-muc dd{font-size:15px;font-weight:500;line-height:1.45;color:#f1f5f9}.alnpn-mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;letter-spacing:.02em}.alnpn a{color:#fff;text-decoration:none}.alnpn a:hover,.alnpn a:focus-visible{color:#e0b43a;outline:none}.alnpn-note{font-size:13px;font-weight:400;color:#9fb0c8;margin-left:8px;white-space:nowrap}@media (min-width:768px){.alnpn{padding:26px 28px}.alnpn-in{grid-template-columns:auto auto auto auto;justify-content:space-between;align-items:stretch;gap:0}.alnpn-brand{align-self:center}.alnpn-muc{padding:0 0 0 28px;margin-left:28px;border-left:1px solid rgba(224,180,58,.22)}}@media (min-width:768px) and (max-width:1099px){.alnpn-in{grid-template-columns:auto minmax(0,1fr) auto;justify-content:stretch;row-gap:20px}.alnpn-brand{grid-column:1/-1;align-self:start}.alnpn-muc:nth-child(2){border-left:0;margin-left:0;padding-left:0}}</style><section class="alnpn" aria-label="Thông tin doanh nghiệp"><div class="alnpn-in"><div class="alnpn-brand"><img src="/icon-192.png" alt="" width="44" height="44" loading="lazy"><div><div class="alnpn-ten">CÔNG TY TNHH ALN</div><div class="alnpn-sub">Đơn vị chủ quản website applamnha.vn</div></div></div><dl class="alnpn-muc"><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/></svg>Mã số thuế</dt><dd class="alnpn-mono">3502593013</dd></dl><dl class="alnpn-muc"><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Địa chỉ</dt><dd>Khu TTTM Sonadezi 536 Trung Sơn, Ngãi Giao, TP. Hồ Chí Minh</dd></dl><dl class="alnpn-muc"><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Hotline</dt><dd><a class="alnpn-mono" href="tel:0909829696">0909 829 696</a><span class="alnpn-note">KTS Trần Long</span></dd></dl></div></section>
+</body>
+</html>
