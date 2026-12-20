@@ -342,18 +342,21 @@ textarea.inp{min-height:70px}
     dat("dLeafB", 48 + L * Math.cos(tb), hy - L * Math.sin(tb)); dat("dCylB", 48 + L * k * Math.cos(tb), hy - L * k * Math.sin(tb));
     $("dB").style.display = demo.hai ? "" : "none"; $("dFix").style.display = demo.hai ? "none" : "";
   }
-  function demoBuoc() {
-    const v = p => (demo.dich === 1 ? 1 - p : p) < .1 ? .005 : .012;   // 10% cuối (mở lẫn đóng) chạy chậm, giống firmware
+  // Cùng tốc độ với trang điều khiển: cả hành trình 8 giây, 10% cuối (mở lẫn đóng) còn 40% tốc độ
+  const DEMO_SPEED = 1 / 8;
+  function demoBuoc(t) {
+    const dt = demo.last ? Math.min((t - demo.last) / 1000, .1) : 0; demo.last = t;
+    const v = p => DEMO_SPEED * dt * ((demo.dich === 1 ? 1 - p : p) < .1 ? .4 : 1);
     const toi = (p, ok) => ok ? (demo.dich > p ? Math.min(demo.dich, p + v(p)) : Math.max(demo.dich, p - v(p))) : p;
     if (demo.dich === 1) { demo.a = toi(demo.a, true); if (demo.hai) demo.b = toi(demo.b, demo.a > .35); }
     else { if (demo.hai) demo.b = toi(demo.b, true); demo.a = toi(demo.a, !demo.hai || demo.b < .65); }
     demoVe();
     const xong = demo.a === demo.dich && (!demo.hai || demo.b === demo.dich);
     if (!xong) { $("demoTT").textContent = demo.dich ? "Đang mở" : "Đang đóng"; return requestAnimationFrame(demoBuoc); }
-    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào xong, tia hồng ngoại thông thì tự đóng"; demo.cho = setTimeout(() => { demo.dich = 0; requestAnimationFrame(demoBuoc); }, 1500); }
+    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào xong, tia hồng ngoại thông thì tự đóng"; demo.cho = setTimeout(() => { demo.dich = 0; demo.last = 0; requestAnimationFrame(demoBuoc); }, 2000); }
     else { $("demoTT").textContent = "Đã đóng"; demo.chay = false; $("demoChay").disabled = false; }
   }
-  $("demoChay").onclick = () => { if (demo.chay) return; demo.chay = true; $("demoChay").disabled = true; demo.dich = 1; requestAnimationFrame(demoBuoc); };
+  $("demoChay").onclick = () => { if (demo.chay) return; demo.chay = true; $("demoChay").disabled = true; demo.dich = 1; demo.last = 0; requestAnimationFrame(demoBuoc); };
   function demoSoCanh(hai, tuForm) {
     clearTimeout(demo.cho); demo.hai = hai; demo.a = demo.b = demo.dich = 0; demo.chay = false; $("demoChay").disabled = false; $("demoTT").textContent = "Đã đóng";
     [...$("demoSo").children].forEach(b => b.classList.toggle("on", (b.dataset.v === "2") === hai));
