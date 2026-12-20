@@ -155,6 +155,9 @@ textarea.inp{min-height:70px}
         <select class="inp" id="fGoi"></select>
         <label for="fSo">Số bộ</label>
         <input class="inp" id="fSo" type="number" min="1" max="20" value="1" inputmode="numeric">
+        <label for="fVung">Vùng nhận hàng</label>
+        <select class="inp" id="fVung"><option value="nam">Miền Nam</option><option value="trung">Miền Trung, Tây Nguyên</option><option value="bac">Miền Bắc</option></select>
+        <p class="hint">Miền Bắc: từ Thanh Hoá trở ra. Miền Trung, Tây Nguyên: Nghệ An đến Khánh Hoà, Gia Lai, Đắk Lắk, Lâm Đồng. Miền Nam: còn lại.</p>
         <label for="fTen">Họ tên người nhận</label>
         <input class="inp" id="fTen" maxlength="60" autocomplete="name">
         <label for="fDc">Địa chỉ nhận hàng</label>
@@ -162,6 +165,7 @@ textarea.inp{min-height:70px}
         <label for="fGc">Ghi chú (không bắt buộc)</label>
         <input class="inp" id="fGc" maxlength="300" placeholder="Vd: cổng 2 cánh, mỗi cánh 1,6 m">
         <p class="hint" id="fTong"></p>
+        <label class="ck" style="color:var(--ink)"><input type="checkbox" id="fDongY"> Tôi hiểu: nếu tôi không nhận hàng khi giao đúng hẹn, tiền cọc dùng để trả phí vận chuyển đi và về, không hoàn lại.</label>
         <button class="btn gold" id="fDat">Đặt hàng</button>
       </div>
       <div id="datXong" class="alert" hidden>
@@ -187,8 +191,9 @@ textarea.inp{min-height:70px}
     <div class="card" id="cauHinhCard" hidden>
       <h2>Bán hàng và kho</h2>
       <label><input type="checkbox" id="chMo"> Đang mở bán</label>
-      <label for="chCoc">Tiền cọc mỗi đơn (tiền ship), đồng</label>
-      <input class="inp" id="chCoc" inputmode="numeric">
+      <label for="chCocN">Tiền cọc miền Nam (đủ ship 2 chiều), đồng</label><input class="inp" id="chCocN" inputmode="numeric">
+      <label for="chCocT">Tiền cọc miền Trung, Tây Nguyên</label><input class="inp" id="chCocT" inputmode="numeric">
+      <label for="chCocB">Tiền cọc miền Bắc</label><input class="inp" id="chCocB" inputmode="numeric">
       <label for="chG1">Giá bộ 1 cánh</label><input class="inp" id="chG1" inputmode="numeric">
       <label for="chG2">Giá bộ 2 cánh</label><input class="inp" id="chG2" inputmode="numeric">
       <label for="chG3">Giá nâng cấp thêm cánh 2</label><input class="inp" id="chG3" inputmode="numeric">
@@ -368,13 +373,15 @@ textarea.inp{min-height:70px}
     $("datTT").textContent = mo ? "Trả trước tiền cọc (tiền ship) bằng chuyển khoản. Phần còn lại trả khi nhận hàng." : "Hiện chưa mở bán. Anh/chị để lại số qua Zalo 0909 829 696, ALN báo khi có hàng.";
     tinhTong();
   }
+  const TEN_VUNG = { nam: "Miền Nam", trung: "Miền Trung, Tây Nguyên", bac: "Miền Bắc" };
+  const cocVung = () => Number((cauhinh.coc_vung || {})[$("fVung").value]) || 0;
   function tinhTong() {
     const g = (cauhinh.gia || {})[$("fGoi").value], n = Math.max(1, Math.min(20, Math.floor(so($("fSo").value)) || 1));
     if (typeof g !== "number") { $("fTong").textContent = ""; return; }
-    const coc = Number(cauhinh.coc) || 0;
+    const coc = cocVung();
     $("fTong").textContent = "Tổng " + tien(g * n) + ". Cọc trước " + tien(coc) + ", trả khi nhận " + tien(Math.max(0, g * n - coc)) + ".";
   }
-  $("fGoi").onchange = () => { tinhTong(); demoSoCanh($("fGoi").value !== "mot_canh", true); }; $("fSo").oninput = tinhTong;
+  $("fGoi").onchange = () => { tinhTong(); demoSoCanh($("fGoi").value !== "mot_canh", true); }; $("fSo").oninput = tinhTong; $("fVung").onchange = tinhTong;
   $("fDat").onclick = async () => {
     const goi = $("fGoi").value, n = Math.floor(so($("fSo").value)), ten = $("fTen").value.trim(), dc = $("fDc").value.trim(), gc = $("fGc").value.trim();
     const gia = (cauhinh.gia || {})[goi];
@@ -382,7 +389,10 @@ textarea.inp{min-height:70px}
     if (n < 1 || n > 20) return baoLoi("Số bộ từ 1 đến 20.", true);
     if (ten.length < 2) return baoLoi("Nhập họ tên người nhận.", true);
     if (dc.length < 10) return baoLoi("Nhập đủ địa chỉ nhận hàng.", true);
-    const don = { khach: user.phoneNumber, ten, dia_chi: dc, goi, so_luong: n, don_gia: gia, tong: gia * n, coc: Number(cauhinh.coc) || 0, trang_thai: "cho_coc", tao_luc: serverTimestamp(), ma: maDon() };
+    const vung = $("fVung").value;
+    if (typeof (cauhinh.coc_vung || {})[vung] !== "number") return baoLoi("Chưa có mức cọc cho vùng này. Gọi 0385 308 262.", true);
+    if (!$("fDongY").checked) return baoLoi("Tick ô đồng ý về tiền cọc để đặt hàng.", true);
+    const don = { khach: user.phoneNumber, ten, dia_chi: dc, goi, so_luong: n, don_gia: gia, tong: gia * n, coc: cocVung(), vung, dong_y_coc: true, trang_thai: "cho_coc", tao_luc: serverTimestamp(), ma: maDon() };
     if (gc) don.ghi_chu = gc;
     // Đơn đang mở cùng loại trong 30 phút → hỏi lại, tránh bấm đặt 2 lần
     const trung = Object.values(cuaToi).find(x => x.goi === goi && ["cho_coc", "khach_bao_ck"].includes(x.trang_thai) && Date.now() - (x.tao_luc || 0) < 30 * 60000);
@@ -390,7 +400,7 @@ textarea.inp{min-height:70px}
     $("fDat").disabled = true; $("fDat").textContent = "Đang đặt...";
     try {
       await push(ref(db, "don_hang"), don);
-      $("fTen").value = ""; $("fDc").value = ""; $("fGc").value = "";
+      $("fTen").value = ""; $("fDc").value = ""; $("fGc").value = ""; $("fDongY").checked = false;
       baoLoi("");
       $("datForm").hidden = true; $("datXong").hidden = false;
       $("datXongMa").textContent = "Đã đặt đơn " + don.ma + "."; $("datXong").dataset.ma = don.ma;
@@ -410,7 +420,7 @@ textarea.inp{min-height:70px}
     const box = el("div", "don");
     const h = el("div"); h.append(el("b", "", d.ma + " · " + (TEN_GOI[d.goi] || d.goi) + " × " + d.so_luong));
     const t = TT[d.trang_thai] || [d.trang_thai, ""]; h.append(el("span", "tt " + t[1], t[0]));
-    box.append(h, el("p", "hint", "Tổng " + tien(d.tong) + " · cọc " + tien(d.coc) + " · trả khi nhận " + tien(Math.max(0, d.tong - (d.coc_nhan || d.coc))) + " · đặt " + ngayGio(d.tao_luc)));
+    box.append(h, el("p", "hint", (d.vung ? TEN_VUNG[d.vung] + " · " : "") + "Tổng " + tien(d.tong) + " · cọc " + tien(d.coc) + " · trả khi nhận " + tien(Math.max(0, d.tong - (d.coc_nhan || d.coc))) + " · đặt " + ngayGio(d.tao_luc)));
     return box;
   }
   function veCuaToi() {
@@ -490,6 +500,7 @@ textarea.inp{min-height:70px}
       } else if (tab === "cho_gui") {
         const nx = el("input", "inp"); nx.placeholder = "Nhà xe / đơn vị giao (vd GHN, Viettel Post)"; nx.maxLength = 60;
         const vd = el("input", "inp"); vd.placeholder = "Vd: VTP123456789"; vd.maxLength = 60;
+        b.append(el("p", "ck", "Trước khi gửi: gọi khách xác nhận địa chỉ, giờ nhận và số tiền thu khi giao (" + tien(Math.max(0, d.tong - (d.coc_nhan || d.coc))) + "). Không gọi được thì chưa gửi."));
         const lb1 = el("label", "", "Nhà xe / đơn vị giao"), lb2 = el("label", "", "Mã vận đơn (in trên phiếu gửi, ít nhất 4 ký tự)");
         b.append(nut("In lại tem", () => inTem(d)), lb1, nx, lb2, vd, nut("Đã gửi hàng", () => {
           const v = vd.value.trim(); if (v.length < 4) { baoLoi("Mã vận đơn cần ít nhất 4 ký tự — là mã in trên phiếu gửi của nhà xe, không phải nơi gửi.", true); vd.focus(); return; }
@@ -504,13 +515,14 @@ textarea.inp{min-height:70px}
     const g = cauhinh.gia || {}, tk = cauhinh.tk || {};
     const dat = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v === undefined || v === null ? "" : v; };
     $("chMo").checked = cauhinh.mo_ban === true;
-    dat("chCoc", cauhinh.coc); dat("chG1", g.mot_canh); dat("chG2", g.hai_canh); dat("chG3", g.nang_cap);
+    const cv = cauhinh.coc_vung || {}; dat("chCocN", cv.nam); dat("chCocT", cv.trung); dat("chCocB", cv.bac); dat("chG1", g.mot_canh); dat("chG2", g.hai_canh); dat("chG3", g.nang_cap);
     dat("chNh", tk.ngan_hang); dat("chTk", tk.so_tk); dat("chChu", tk.chu_tk);
     dat("kho1", kho.mot_canh); dat("kho2", kho.hai_canh); dat("kho3", kho.nang_cap);
   }
   $("chLuu").onclick = async () => {
     const gia = {}; [["mot_canh", "chG1"], ["hai_canh", "chG2"], ["nang_cap", "chG3"]].forEach(([k, id]) => { const n = so($(id).value); if (n) gia[k] = n; });
-    const ch = { mo_ban: $("chMo").checked, coc: so($("chCoc").value), gia };
+    const coc_vung = {}; [["nam", "chCocN"], ["trung", "chCocT"], ["bac", "chCocB"]].forEach(([k, id]) => { if (String($(id).value).trim() !== "") coc_vung[k] = so($(id).value); });
+    const ch = { mo_ban: $("chMo").checked, coc_vung, gia };
     const nh = $("chNh").value.trim().toUpperCase(), stk = $("chTk").value.replace(/\D/g, ""), chu = $("chChu").value.trim().toUpperCase();
     if (nh || stk || chu) ch.tk = { ngan_hang: nh, so_tk: stk, chu_tk: chu };
     const k = {}; [["mot_canh", "kho1"], ["hai_canh", "kho2"], ["nang_cap", "kho3"]].forEach(([s, id]) => { k[s] = so($(id).value); });
