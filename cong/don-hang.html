@@ -124,6 +124,11 @@ textarea.inp{min-height:70px}
         <p class="hint" id="fTong"></p>
         <button class="btn gold" id="fDat">Đặt hàng</button>
       </div>
+      <div id="datXong" class="alert" hidden>
+        <b id="datXongMa"></b>
+        <p class="ck" style="margin:6px 0">Chuyển cọc theo mã QR ở mục <b>Đơn của tôi</b> ngay bên dưới, rồi bấm "Tôi đã chuyển khoản". Không cần đặt lại.</p>
+        <button class="btn" id="datThem" type="button">Đặt thêm đơn khác</button>
+      </div>
     </div>
     <div class="card">
       <h2>Đơn của tôi</h2>
@@ -289,7 +294,7 @@ textarea.inp{min-height:70px}
     Object.keys(TEN_GOI).forEach(k => { if (typeof gia[k] === "number") { const o = el("option", "", TEN_GOI[k] + " — " + tien(gia[k])); o.value = k; sel.append(o); } });
     if (cu && [...sel.options].some(o => o.value === cu)) sel.value = cu;
     const mo = cauhinh.mo_ban === true && sel.options.length > 0;
-    $("datForm").hidden = !mo;
+    $("datForm").hidden = !mo || !$("datXong").hidden;
     $("datTT").textContent = mo ? "Trả trước tiền cọc (tiền ship) bằng chuyển khoản. Phần còn lại trả khi nhận hàng." : "Hiện chưa mở bán. Anh/chị để lại số qua Zalo 0909 829 696, ALN báo khi có hàng.";
     tinhTong();
   }
@@ -309,15 +314,22 @@ textarea.inp{min-height:70px}
     if (dc.length < 10) return baoLoi("Nhập đủ địa chỉ nhận hàng.", true);
     const don = { khach: user.phoneNumber, ten, dia_chi: dc, goi, so_luong: n, don_gia: gia, tong: gia * n, coc: Number(cauhinh.coc) || 0, trang_thai: "cho_coc", tao_luc: serverTimestamp(), ma: maDon() };
     if (gc) don.ghi_chu = gc;
-    $("fDat").disabled = true;
+    // Đơn đang mở cùng loại trong 30 phút → hỏi lại, tránh bấm đặt 2 lần
+    const trung = Object.values(cuaToi).find(x => x.goi === goi && ["cho_coc", "khach_bao_ck"].includes(x.trang_thai) && Date.now() - (x.tao_luc || 0) < 30 * 60000);
+    if (trung && !confirm("Anh/chị vừa đặt đơn " + trung.ma + " (" + TEN_GOI[goi] + ") lúc " + ngayGio(trung.tao_luc) + ".\nVẫn đặt thêm một đơn mới?")) return;
+    $("fDat").disabled = true; $("fDat").textContent = "Đang đặt...";
     try {
       await push(ref(db, "don_hang"), don);
       $("fTen").value = ""; $("fDc").value = ""; $("fGc").value = "";
-      baoLoi("Đã ghi đơn " + don.ma + ". Chuyển cọc theo mã QR trong mục Đơn của tôi.");
+      baoLoi("");
+      $("datForm").hidden = true; $("datXong").hidden = false;
+      $("datXongMa").textContent = "Đã đặt đơn " + don.ma + ".";
+      $("datXong").scrollIntoView({ block: "start", behavior: "smooth" });
       if (window.gtag) gtag("event", "aln_cong_dat_hang", { goi, so_luong: n });
     } catch (e) { baoLoi("Chưa đặt được (" + (e.code || e.message) + "). Tải lại trang rồi thử lại.", true); }
-    finally { $("fDat").disabled = false; }
+    finally { $("fDat").disabled = false; $("fDat").textContent = "Đặt hàng"; }
   };
+  $("datThem").onclick = () => { $("datXong").hidden = true; veDat(); $("fTen").focus(); };
 
   function qrUrl(d) {
     const tk = cauhinh.tk || {};
@@ -345,6 +357,7 @@ textarea.inp{min-height:70px}
         b.append(nut("Tôi đã chuyển khoản", () => doiTT(id, d, "khach_bao_ck"), true), document.createTextNode(" "), nut("Huỷ đơn", () => { if (confirm("Huỷ đơn " + d.ma + "?")) doiTT(id, d, "huy"); }));
       } else if (d.trang_thai === "khach_bao_ck") {
         b.append(el("p", "hint", "ALN kiểm tra tài khoản rồi xác nhận, thường trong ngày làm việc."));
+        b.append(nut("Huỷ đơn", () => { if (confirm("Huỷ đơn " + d.ma + "? Nếu đã chuyển cọc, gọi 0385 308 262 để được hỗ trợ.")) doiTT(id, d, "huy"); }));
       } else if (d.trang_thai === "da_gui") {
         b.append(el("p", "ck", "Đã gửi " + (d.nha_xe ? "qua " + d.nha_xe + " " : "") + "· mã vận đơn " + (d.van_don || "")));
       }
