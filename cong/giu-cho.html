@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f9fb">
 <title>Cổng tự động tự lắp — giữ chỗ giá ưu đãi</title>
-<meta name="description" content="Bộ cổng tự động tự lắp cho cổng xoay 1–2 cánh, mở bằng điện thoại. Giá bán 3.990.000 đ, giữ chỗ 2.450.000 đ, chưa thu tiền.">
+<meta name="description" content="Bộ cổng tự động tự lắp cho cổng xoay 1–2 cánh, mở bằng điện thoại. Bộ 1 cánh giữ chỗ 2.890.000 đ, bộ 2 cánh 4.490.000 đ, chưa thu tiền.">
 <script src="../aln-esc.js"></script>
 <!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
 <script src="/aln-consent.js?v=5"></script>
@@ -142,11 +142,11 @@ textarea.inp{min-height:70px}
       <li>Tự lắp, không hàn; cúp điện rút chốt mở tay</li>
     </ul>
     <div class="gia-hang">
-      <div><small>Giá bán</small><span class="gb">3.990.000 đ</span></div>
-      <div><small>Giá giữ chỗ</small><b>2.450.000 đ</b></div>
+      <div><small id="nhanBan">Giá bán bộ 1 cánh</small><span class="gb" id="giaBan">3.990.000 đ</span></div>
+      <div><small>Giá giữ chỗ</small><b id="giaGiu">2.890.000 đ</b></div>
     </div>
-    <p class="hint">Bộ 1 cánh. Bộ 2 cánh báo giá khi gọi lại. <b>Chưa thu tiền</b> — có hàng chúng tôi gọi theo thứ tự giữ chỗ.</p>
-    <button class="btn gold to" id="moForm" type="button">Giữ chỗ giá 2.450.000 đ</button>
+    <p class="hint">Giá <b>đã gồm thuế</b>, chưa gồm phí vận chuyển (người nhận trả khi nhận hàng). <b>Chưa thu tiền</b> — có hàng chúng tôi gọi theo thứ tự giữ chỗ. Bấm "1 cánh / 2 cánh" ở trên để xem giá từng bộ.</p>
+    <button class="btn gold to" id="moForm" type="button">Giữ chỗ giá 2.890.000 đ</button>
   </div>
 
   <div class="card" id="formCard" hidden>
@@ -167,7 +167,7 @@ textarea.inp{min-height:70px}
     <p class="hint">Cần hỏi thêm: gọi hoặc nhắn Zalo <a href="https://zalo.me/0385308262">0385 308 262</a>.</p>
   </div>
 </div>
-<div class="dinh" id="dinh"><button class="btn gold to" id="dinhNut" type="button">Giữ chỗ giá 2.450.000 đ</button></div>
+<div class="dinh" id="dinh"><button class="btn gold to" id="dinhNut" type="button">Giữ chỗ giá 2.890.000 đ</button></div>
 
 <script type="module">
   const firebaseConfig = {
@@ -265,7 +265,15 @@ textarea.inp{min-height:70px}
 
   // ---------- Form gọn: bấm Giữ chỗ mới mở ----------
   let soCanh = "1";
-  const datSoCanh = v => { soCanh = v; [...$("fSo").children].forEach(x => x.classList.toggle("on", x.dataset.v === v)); };
+  const GIA = { "1": { ban: "3.990.000 đ", giu: "2.890.000 đ" }, "2": { ban: "5.990.000 đ", giu: "4.490.000 đ" } };
+  const datSoCanh = v => {
+    soCanh = v; [...$("fSo").children].forEach(x => x.classList.toggle("on", x.dataset.v === v));
+    const g = GIA[v];
+    $("nhanBan").textContent = "Giá bán bộ " + v + " cánh"; $("giaBan").textContent = g.ban; $("giaGiu").textContent = g.giu;
+    if ($("xongCard").hidden) $("moForm").textContent = "Giữ chỗ giá " + g.giu;
+    $("dinhNut").textContent = "Giữ chỗ giá " + g.giu;
+    if (!demo.hai !== (v === "1")) { const nut = [...$("demoSo").children].find(x => x.dataset.v === v); if (nut) nut.click(); }
+  };
   [...$("fSo").children].forEach(b => { b.onclick = () => datSoCanh(b.dataset.v); });
   function moForm() {
     ghiSuKien("bat_dau_dien");
@@ -302,7 +310,7 @@ textarea.inp{min-height:70px}
       ghiSuKien("gui");
       $("formCard").hidden = true; $("xongCard").hidden = false;
       $("moForm").textContent = "Đã giữ chỗ ✓";
-      $("xongTT").textContent = "Cảm ơn " + ten + ". Chúng tôi giữ giá 2.450.000 đ cho anh/chị và sẽ gọi số " + sdt + " khi có hàng.";
+      $("xongTT").textContent = "Cảm ơn " + ten + ". Chúng tôi giữ giá " + GIA[soCanh].giu + " (bộ " + soCanh + " cánh) cho anh/chị và sẽ gọi số " + sdt + " khi có hàng.";
       $("xongCard").scrollIntoView({ block: "start", behavior: "smooth" });
       capNhatDinh();
     } catch (e) {

@@ -391,7 +391,7 @@ textarea.inp{min-height:70px}
     const g = (cauhinh.gia || {})[$("fGoi").value], n = Math.max(1, Math.min(20, Math.floor(so($("fSo").value)) || 1));
     if (typeof g !== "number") { $("fTong").textContent = ""; return; }
     const coc = cocVung();
-    $("fTong").textContent = "Tổng " + tien(g * n) + ". Cọc trước " + tien(coc) + ", trả khi nhận " + tien(Math.max(0, g * n - coc)) + ".";
+    $("fTong").textContent = "Tổng " + tien(g * n) + ". Cọc trước " + tien(coc) + ", trả khi nhận " + tien(Math.max(0, g * n - coc)) + ". Giá đã gồm thuế, chưa gồm phí vận chuyển (người nhận trả khi nhận hàng).";
   }
   $("fGoi").onchange = () => { tinhTong(); demoSoCanh($("fGoi").value !== "mot_canh", true); }; $("fSo").oninput = tinhTong; $("fVung").onchange = tinhTong;
   $("fDat").onclick = async () => {
