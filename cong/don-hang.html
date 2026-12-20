@@ -58,6 +58,14 @@ textarea.inp{min-height:70px}
 .so small{color:var(--mute);font-size:12px}
 .hang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hang .inp{flex:1}
+.demo svg{width:100%;height:auto;display:block;margin-top:4px}
+.demo .hang{justify-content:space-between;margin-top:6px}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg2 button{min-height:40px;border:0;background:none;color:var(--ink);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.seg2 button.on{background:var(--gold);color:#0a1224;font-weight:600}
+.chu{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:6px}
+.chu i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+#demoTT{font-family:Oswald,sans-serif;font-size:17px}
 #tem{display:none}
 @media print{
   @page{size:100mm 150mm;margin:0}
@@ -89,6 +97,38 @@ textarea.inp{min-height:70px}
     <button class="lk" id="btnLogout" hidden>Thoát</button>
   </header>
   <div id="alert" class="alert" hidden></div>
+
+  <!-- Xem trước cách cổng chạy (hình minh hoạ) -->
+  <div class="card demo" id="demoCard">
+    <h2>Cổng chạy thế nào</h2>
+    <svg viewBox="0 58 360 194" role="img" aria-label="Hình minh hoạ cổng nhìn từ trên xuống">
+      <text x="180" y="76" fill="#9aa6bf" font-size="12" text-anchor="middle">SÂN NHÀ</text>
+      <text x="180" y="246" fill="#9aa6bf" font-size="12" text-anchor="middle">ĐƯỜNG</text>
+      <rect x="8" y="196" width="40" height="22" fill="#2a3657"/>
+      <rect x="312" y="196" width="40" height="22" fill="#2a3657"/>
+      <text x="26" y="232" fill="#9aa6bf" font-size="10" text-anchor="middle">trụ</text>
+      <text x="334" y="232" fill="#9aa6bf" font-size="10" text-anchor="middle">trụ</text>
+      <rect x="338" y="166" width="8" height="30" rx="1.5" fill="#38bdf8"/>
+      <line id="dIr" x1="52" y1="226" x2="308" y2="226" stroke="#ff5a4f" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
+      <g id="dFix"><line x1="48" y1="207" x2="180" y2="207" stroke="#5d6a88" stroke-width="7" stroke-linecap="round"/><text x="114" y="194" fill="#9aa6bf" font-size="10" text-anchor="middle">cánh chốt cố định</text></g>
+      <g id="dB" style="display:none">
+        <rect x="14" y="166" width="8" height="30" rx="1.5" fill="#38bdf8"/>
+        <line id="dLeafB" x1="48" y1="207" x2="180" y2="207" stroke="#d4a017" stroke-width="7" stroke-linecap="round"/>
+        <line id="dCylB" x1="18" y1="172" x2="127" y2="207" stroke="#eef1f7" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="48" cy="207" r="5" fill="#eef1f7"/>
+      </g>
+      <line id="dLeaf" x1="312" y1="207" x2="180" y2="207" stroke="#d4a017" stroke-width="7" stroke-linecap="round"/>
+      <line id="dCyl" x1="342" y1="172" x2="233" y2="207" stroke="#eef1f7" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="312" cy="207" r="5" fill="#eef1f7"/>
+    </svg>
+    <div class="chu"><span><i style="background:#38bdf8"></i>bản mã bắt vào trụ</span><span><i style="background:#eef1f7"></i>xilanh</span><span><i style="background:#d4a017"></i>cánh cổng</span><span><i style="background:#ff5a4f"></i>tia hồng ngoại</span></div>
+    <div class="hang">
+      <div class="seg2" id="demoSo"><button type="button" data-v="1" class="on">1 cánh</button><button type="button" data-v="2">2 cánh</button></div>
+      <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem cổng chạy</button>
+    </div>
+    <p class="hint" id="demoTT">Đã đóng</p>
+    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Gần đóng thì chạy chậm lại; tia hồng ngoại bị chắn thì cổng không tự đóng.</p>
+  </div>
 
   <!-- Đăng nhập -->
   <div class="card" id="dnBox" hidden>
@@ -268,7 +308,7 @@ textarea.inp{min-height:70px}
   onAuthStateChanged(auth, async u => {
     huyLangNghe.splice(0).forEach(f => { try { f(); } catch (e) {} });
     user = u; vai = null; baoLoi("");
-    $("vKhach").hidden = true; $("vNs").hidden = true;
+    $("vKhach").hidden = true; $("vNs").hidden = true; $("demoCard").hidden = false;
     $("dnBox").hidden = !!u; $("btnLogout").hidden = !u;
     $("acct").textContent = u ? hienSdt(u.phoneNumber || u.email) : "";
     if (!u) return;
@@ -288,6 +328,36 @@ textarea.inp{min-height:70px}
     if (!user.phoneNumber) { baoLoi("Đặt hàng cần đăng nhập bằng số điện thoại.", true); return; }
     nghe(query(ref(db, "don_hang"), orderByChild("khach"), equalTo(user.phoneNumber)), s => { cuaToi = s.val() || {}; veCuaToi(); });
   }
+  // ---------- Xem trước cổng chạy ----------
+  const demo = { hai: false, a: 0, b: 0, dich: 0, chay: false, cho: 0 };
+  function demoVe() {
+    const L = 132, hy = 207, k = .6, ta = demo.a * Math.PI / 2, tb = demo.b * Math.PI / 2;
+    const dat = (id, x, y) => { $(id).setAttribute("x2", x.toFixed(1)); $(id).setAttribute("y2", y.toFixed(1)); };
+    dat("dLeaf", 312 - L * Math.cos(ta), hy - L * Math.sin(ta)); dat("dCyl", 312 - L * k * Math.cos(ta), hy - L * k * Math.sin(ta));
+    dat("dLeafB", 48 + L * Math.cos(tb), hy - L * Math.sin(tb)); dat("dCylB", 48 + L * k * Math.cos(tb), hy - L * k * Math.sin(tb));
+    $("dB").style.display = demo.hai ? "" : "none"; $("dFix").style.display = demo.hai ? "none" : "";
+  }
+  function demoBuoc() {
+    const v = p => demo.dich === 0 && p < .15 ? .004 : .012;   // gần đóng thì chậm
+    const toi = (p, ok) => ok ? (demo.dich > p ? Math.min(demo.dich, p + v(p)) : Math.max(demo.dich, p - v(p))) : p;
+    if (demo.dich === 1) { demo.a = toi(demo.a, true); if (demo.hai) demo.b = toi(demo.b, demo.a > .35); }
+    else { if (demo.hai) demo.b = toi(demo.b, true); demo.a = toi(demo.a, !demo.hai || demo.b < .65); }
+    demoVe();
+    const xong = demo.a === demo.dich && (!demo.hai || demo.b === demo.dich);
+    if (!xong) { $("demoTT").textContent = demo.dich ? "Đang mở" : "Đang đóng"; return requestAnimationFrame(demoBuoc); }
+    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào xong, tia hồng ngoại thông thì tự đóng"; demo.cho = setTimeout(() => { demo.dich = 0; requestAnimationFrame(demoBuoc); }, 1500); }
+    else { $("demoTT").textContent = "Đã đóng"; demo.chay = false; $("demoChay").disabled = false; }
+  }
+  $("demoChay").onclick = () => { if (demo.chay) return; demo.chay = true; $("demoChay").disabled = true; demo.dich = 1; requestAnimationFrame(demoBuoc); };
+  function demoSoCanh(hai, tuForm) {
+    clearTimeout(demo.cho); demo.hai = hai; demo.a = demo.b = demo.dich = 0; demo.chay = false; $("demoChay").disabled = false; $("demoTT").textContent = "Đã đóng";
+    [...$("demoSo").children].forEach(b => b.classList.toggle("on", (b.dataset.v === "2") === hai));
+    demoVe();
+    if (!tuForm) { const muon = hai ? "hai_canh" : "mot_canh"; if ([...$("fGoi").options].some(o => o.value === muon)) { $("fGoi").value = muon; tinhTong(); } }
+  }
+  [...$("demoSo").children].forEach(b => { b.onclick = () => demoSoCanh(b.dataset.v === "2"); });
+  demoVe();
+
   function veDat() {
     const gia = cauhinh.gia || {}, sel = $("fGoi"), cu = sel.value;
     sel.textContent = "";
@@ -304,7 +374,7 @@ textarea.inp{min-height:70px}
     const coc = Number(cauhinh.coc) || 0;
     $("fTong").textContent = "Tổng " + tien(g * n) + ". Cọc trước " + tien(coc) + ", trả khi nhận " + tien(Math.max(0, g * n - coc)) + ".";
   }
-  $("fGoi").onchange = tinhTong; $("fSo").oninput = tinhTong;
+  $("fGoi").onchange = () => { tinhTong(); demoSoCanh($("fGoi").value !== "mot_canh", true); }; $("fSo").oninput = tinhTong;
   $("fDat").onclick = async () => {
     const goi = $("fGoi").value, n = Math.floor(so($("fSo").value)), ten = $("fTen").value.trim(), dc = $("fDc").value.trim(), gc = $("fGc").value.trim();
     const gia = (cauhinh.gia || {})[goi];
@@ -323,7 +393,7 @@ textarea.inp{min-height:70px}
       $("fTen").value = ""; $("fDc").value = ""; $("fGc").value = "";
       baoLoi("");
       $("datForm").hidden = true; $("datXong").hidden = false;
-      $("datXongMa").textContent = "Đã đặt đơn " + don.ma + ".";
+      $("datXongMa").textContent = "Đã đặt đơn " + don.ma + "."; $("datXong").dataset.ma = don.ma;
       $("datXong").scrollIntoView({ block: "start", behavior: "smooth" });
       if (window.gtag) gtag("event", "aln_cong_dat_hang", { goi, so_luong: n });
     } catch (e) { baoLoi("Chưa đặt được (" + (e.code || e.message) + "). Tải lại trang rồi thử lại.", true); }
@@ -345,6 +415,8 @@ textarea.inp{min-height:70px}
   }
   function veCuaToi() {
     const box = $("dsCuaToi"); if (!box) return; box.textContent = "";
+    const maXong = $("datXong").dataset.ma;
+    if (maXong && !$("datXong").hidden && !Object.values(cuaToi).some(x => x.ma === maXong && x.trang_thai === "cho_coc")) { $("datXong").hidden = true; delete $("datXong").dataset.ma; veDat(); }
     const ids = Object.keys(cuaToi).sort((a, b) => (cuaToi[b].tao_luc || 0) - (cuaToi[a].tao_luc || 0));
     if (!ids.length) { box.append(el("p", "hint", "Chưa có đơn nào.")); return; }
     ids.forEach(id => {
@@ -374,7 +446,7 @@ textarea.inp{min-height:70px}
   // ---------- Nhân sự ----------
   const TABS = { can_coc: ["Chờ xác nhận cọc", ["khach_bao_ck", "cho_coc"]], dong_goi: ["Cần đóng gói", ["da_coc"]], cho_gui: ["Chờ gửi", ["da_dong_goi"]], da_gui: ["Đã gửi", ["da_gui"]] };
   function moNhanSu() {
-    $("vNs").hidden = false;
+    $("vNs").hidden = false; $("demoCard").hidden = true;
     $("cauHinhCard").hidden = vai !== "quan_tri";
     if (vai === "dong_goi") tab = "dong_goi";
     nghe(ref(db, "don_hang"), s => { tatCa = s.val() || {}; veNs(); });
