@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f9fb">
 <title>Cổng tự động tự lắp — giữ chỗ giá ưu đãi</title>
-<meta name="description" content="Bộ cổng tự động tự lắp cho cổng xoay 1–2 cánh, mở bằng điện thoại. Giữ chỗ giá ưu đãi 2.490.000 đ, chưa thu tiền.">
+<meta name="description" content="Bộ cổng tự động tự lắp cho cổng xoay 1–2 cánh, mở bằng điện thoại. Giá bán 3.990.000 đ, giữ chỗ 2.450.000 đ, chưa thu tiền.">
 <script src="../aln-esc.js"></script>
 <!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
 <script src="/aln-consent.js?v=5"></script>
@@ -74,9 +74,23 @@ textarea.inp{min-height:70px}
 .gia{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .gia b{font-family:Syne,sans-serif;font-size:28px;color:var(--gold)}
 .gia s{color:var(--mute)}
-.tinh-nang{margin:6px 0 0;padding-left:20px;font-size:15px}
-.tinh-nang li{margin:3px 0}
+.tn{margin:4px 0 10px;padding-left:18px;font-size:14px;color:var(--ink)}
+.tn li{margin:2px 0}
+.gia-hang{display:flex;gap:10px;margin:6px 0 4px}
+.gia-hang>div{flex:1;background:var(--soft);border-radius:12px;padding:8px 12px}
+.gia-hang small{display:block;font-size:12px;color:var(--mute)}
+.gia-hang .gb{font-weight:700;font-size:18px;color:var(--ink)}
+.gia-hang b{font-family:Syne,sans-serif;font-size:22px;color:var(--gold)}
+.to{width:100%;font-size:17px;padding:14px}
+.dy{margin-top:10px}
+.dinh{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(247,249,251,.96);border-top:1px solid var(--line);z-index:20;transform:translateY(110%);transition:transform .2s}
+.dinh.hien{transform:none}
+.dinh .btn{margin:0;max-width:520px;display:block;margin:0 auto}
+.app{padding-bottom:80px}
 .bat{color:var(--red)}
+.moc{font-family:Syne,sans-serif;font-size:28px;line-height:1.15;font-weight:800;margin:0 0 6px;color:var(--ink)}
+.moc-phu{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.tt{font-size:16px;font-weight:700;color:var(--gold);min-height:22px;margin:6px 0 2px}
 </style>
 </head>
 <body>
@@ -84,11 +98,11 @@ textarea.inp{min-height:70px}
   <header><h1>Cổng tự động tự lắp</h1></header>
 
   <div class="card demo" id="demoCard">
-    <h2>Mở cổng bằng điện thoại</h2>
-    <p class="hint">Bộ tự lắp cho cổng xoay 1 hoặc 2 cánh. Khoan bắt vào cột, không cần hàn.</p>
+    <p class="moc">Về tới cổng,<br>cổng tự mở.</p>
+    <p class="moc-phu">Treo móc khoá Bluetooth trên xe. Về tới gần cổng là cổng tự mở — không dừng xe, không lấy điện thoại.</p>
     <svg viewBox="0 58 360 194" role="img" aria-label="Hình minh hoạ cổng nhìn từ trên xuống">
       <text x="180" y="76" fill="#5b6b7f" font-size="12" text-anchor="middle">SÂN NHÀ</text>
-      <text x="180" y="246" fill="#5b6b7f" font-size="12" text-anchor="middle">ĐƯỜNG</text>
+      <text x="300" y="248" fill="#5b6b7f" font-size="12" text-anchor="middle">ĐƯỜNG</text>
       <rect x="8" y="196" width="40" height="22" fill="#cbd5e1"/>
       <rect x="312" y="196" width="40" height="22" fill="#cbd5e1"/>
       <text x="26" y="232" fill="#5b6b7f" font-size="10" text-anchor="middle">trụ</text>
@@ -105,52 +119,46 @@ textarea.inp{min-height:70px}
       <line id="dLeaf" x1="312" y1="207" x2="180" y2="207" stroke="#b8860b" stroke-width="7" stroke-linecap="round"/>
       <line id="dCyl" x1="342" y1="172" x2="233" y2="207" stroke="#1a2634" stroke-width="4" stroke-linecap="round"/>
       <circle cx="312" cy="207" r="5" fill="#1a2634"/>
+      <g id="dXe" transform="translate(-40 238) rotate(90)">
+        <g transform="scale(1.3)"><circle id="dSong" r="14" fill="none" stroke="#0284c7" stroke-width="2" opacity="0"/>
+        <rect x="-3" y="-21" width="6" height="8" rx="2" fill="#1a2634"/>
+        <rect x="-3" y="13" width="6" height="8" rx="2" fill="#1a2634"/>
+        <rect x="-5" y="-14" width="10" height="28" rx="4" fill="#dc6b2a"/>
+        <line x1="-10" y1="-11" x2="10" y2="-11" stroke="#1a2634" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="0" cy="2" r="6" fill="#1a2634"/>
+        <circle cx="7" cy="9" r="3.2" fill="#0284c7" stroke="#fff" stroke-width="1"/>
+      </g></g>
     </svg>
-    <div class="chu"><span><i style="background:#0284c7"></i>bản mã bắt vào trụ</span><span><i style="background:#1a2634"></i>xilanh</span><span><i style="background:#b8860b"></i>cánh cổng</span><span><i style="background:#dc2626"></i>tia hồng ngoại</span></div>
     <div class="hang">
       <div class="seg2" id="demoSo"><button type="button" data-v="1" class="on">1 cánh</button><button type="button" data-v="2">2 cánh</button></div>
-      <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem cổng chạy</button>
+      <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem lại</button>
     </div>
-    <p class="hint" id="demoTT">Đã đóng</p>
-    <p class="hint">Hình minh hoạ, nhìn từ trên xuống.</p>
-    <ul class="tinh-nang">
-      <li>Mở, đóng bằng điện thoại, remote hoặc nút ở cổng</li>
-      <li>Người nhà dùng chung, đăng nhập bằng số điện thoại</li>
-      <li>Gần mở hết và gần đóng thì chạy chậm, đóng nhẹ</li>
-      <li>Gặp vật cản thì dừng và lùi lại; có mắt hồng ngoại chắn tia</li>
-      <li>Cúp điện: rút chốt là mở tay bình thường</li>
+    <p class="tt" id="demoTT" aria-live="polite">Xe đang về</p>
+    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Chấm xanh trên xe là móc khoá; vạch đỏ là tia hồng ngoại.</p>
+    <ul class="tn">
+      <li>Chỉ tự mở, không tự đóng: vào sân rồi bấm Đóng</li>
+      <li>Mở bằng điện thoại, remote, nút ở cổng; cả nhà dùng chung</li>
+      <li>Gặp vật cản thì dừng, lùi lại; có mắt hồng ngoại</li>
+      <li>Tự lắp, không hàn; cúp điện rút chốt mở tay</li>
     </ul>
+    <div class="gia-hang">
+      <div><small>Giá bán</small><span class="gb">3.990.000 đ</span></div>
+      <div><small>Giá giữ chỗ</small><b>2.450.000 đ</b></div>
+    </div>
+    <p class="hint">Bộ 1 cánh. Bộ 2 cánh báo giá khi gọi lại. <b>Chưa thu tiền</b> — có hàng chúng tôi gọi theo thứ tự giữ chỗ.</p>
+    <button class="btn gold to" id="moForm" type="button">Giữ chỗ giá 2.450.000 đ</button>
   </div>
 
-  <div class="card" id="giaCard">
-    <h2>Giữ chỗ giá ưu đãi</h2>
-    <div class="gia"><b>2.490.000 đ</b><span>bộ 1 cánh</span></div>
-    <p class="hint">Giá dự kiến khi mở bán: 3.990.000 đ. Giá 2.490.000 đ giữ cho người đăng ký trước. Bộ 2 cánh: báo giá giữ chỗ khi gọi lại.</p>
-    <p class="hint"><b>Chưa thu tiền.</b> Khi có hàng, chúng tôi gọi lại theo thứ tự đăng ký để xác nhận.</p>
-  </div>
-
-  <div class="card" id="formCard">
-    <h2>Đăng ký giữ chỗ</h2>
+  <div class="card" id="formCard" hidden>
+    <h2>Giữ chỗ</h2>
     <label for="fTen">Họ tên</label><input class="inp" id="fTen" maxlength="60" autocomplete="name">
-    <label for="fSdt">Số điện thoại</label><input class="inp" id="fSdt" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="Vd 0909 123 456">
+    <label for="fSdt">Số điện thoại</label><input class="inp" id="fSdt" type="tel" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="Vd 0909 123 456">
     <label for="fTinh">Tỉnh / thành</label><input class="inp" id="fTinh" maxlength="40" placeholder="Vd Đồng Nai">
-    <label for="fLoai">Cổng nhà anh/chị</label>
-    <select class="inp" id="fLoai"><option value="xoay_2">Cổng 2 cánh mở vào sân</option><option value="xoay_1">Cổng 1 cánh mở vào sân</option><option value="truot">Cổng trượt (lùa)</option><option value="khac">Loại khác</option></select>
-    <label for="fSo">Muốn chạy tự động</label>
-    <select class="inp" id="fSo"><option value="1">1 cánh</option><option value="2">Cả 2 cánh</option></select>
-    <label for="fRong">Mỗi cánh rộng khoảng (mét, không bắt buộc)</label><input class="inp" id="fRong" inputmode="decimal" maxlength="5" placeholder="Vd 1,6">
-    <label for="fCot">Cột cổng</label>
-    <select class="inp" id="fCot"><option value="">— Chọn —</option><option value="sat">Cột sắt</option><option value="xay">Cột xây gạch, bê tông</option><option value="khac">Khác</option></select>
-    <label for="fDien">Gần cổng có ổ điện không</label>
-    <select class="inp" id="fDien"><option value="">— Chọn —</option><option value="co">Có</option><option value="khong">Không</option><option value="chua_ro">Chưa rõ</option></select>
-    <label for="fKhi">Khi nào cần</label>
-    <select class="inp" id="fKhi"><option value="">— Chọn —</option><option value="ngay">Cần ngay</option><option value="truoc_tet">Trước Tết</option><option value="sau_tet">Sau Tết</option><option value="tim_hieu">Chưa biết, đang tìm hiểu</option></select>
-    <label for="fThai">Với giá 2.490.000 đ, anh/chị sẽ</label>
-    <select class="inp" id="fThai"><option value="">— Chọn —</option><option value="mua_ngay">Mua ngay khi có hàng</option><option value="can_nhac">Cân nhắc thêm</option><option value="tim_hieu">Chỉ tìm hiểu</option></select>
-    <label for="fGc">Ghi chú (không bắt buộc)</label><input class="inp" id="fGc" maxlength="300" placeholder="Vd cổng sắt, cánh nặng">
-    <label class="ck" style="color:var(--ink)"><input type="checkbox" id="fDongY"> Tôi đồng ý cho lưu họ tên và số điện thoại này để được gọi lại khi có hàng. Tôi có thể yêu cầu xoá bất cứ lúc nào qua số 0385 308 262.</label>
+    <label>Chạy tự động</label>
+    <div class="seg2" id="fSo"><button type="button" data-v="1" class="on">1 cánh</button><button type="button" data-v="2">2 cánh</button></div>
     <p class="hint bat" id="fLoi" aria-live="polite"></p>
-    <button class="btn gold" id="fGui" type="button">Giữ chỗ giá 2.490.000 đ</button>
+    <p class="hint dy">Bấm "Giữ chỗ" là anh/chị đồng ý cho lưu họ tên, số điện thoại để chúng tôi gọi lại khi có hàng. Muốn xoá thông tin: gọi hoặc nhắn Zalo 0385 308 262.</p>
+    <button class="btn gold to" id="fGui" type="button">Giữ chỗ</button>
   </div>
 
   <div class="card" id="xongCard" hidden>
@@ -159,6 +167,7 @@ textarea.inp{min-height:70px}
     <p class="hint">Cần hỏi thêm: gọi hoặc nhắn Zalo <a href="https://zalo.me/0385308262">0385 308 262</a>.</p>
   </div>
 </div>
+<div class="dinh" id="dinh"><button class="btn gold to" id="dinhNut" type="button">Giữ chỗ giá 2.450.000 đ</button></div>
 
 <script type="module">
   const firebaseConfig = {
@@ -189,39 +198,90 @@ textarea.inp{min-height:70px}
   }
   ghiSuKien("xem");
 
-  // ---------- Hình minh hoạ ----------
-  const demo = { hai: false, a: 0, b: 0, dich: 0, chay: false, cho: 0, last: 0 };
+  // ---------- Hình minh hoạ: xe về, cổng tự mở ----------
+  const demo = { hai: false, a: 0, b: 0, dich: 0, last: 0, buoc: "toi", x: -40, y: 238, huong: 90, cho: 0, t0: 0, lan: 0 };
+  const XE_Y = 238, XE_SAN = 112;
+  const dichX = () => demo.hai ? 180 : 246;
   function demoVe() {
     const L = 132, hy = 207, k = .6, ta = demo.a * Math.PI / 2, tb = demo.b * Math.PI / 2;
     const dat = (id, x, y) => { $(id).setAttribute("x2", x.toFixed(1)); $(id).setAttribute("y2", y.toFixed(1)); };
     dat("dLeaf", 312 - L * Math.cos(ta), hy - L * Math.sin(ta)); dat("dCyl", 312 - L * k * Math.cos(ta), hy - L * k * Math.sin(ta));
     dat("dLeafB", 48 + L * Math.cos(tb), hy - L * Math.sin(tb)); dat("dCylB", 48 + L * k * Math.cos(tb), hy - L * k * Math.sin(tb));
     $("dB").style.display = demo.hai ? "" : "none"; $("dFix").style.display = demo.hai ? "none" : "";
+    $("dXe").setAttribute("transform", "translate(" + demo.x.toFixed(1) + " " + demo.y.toFixed(1) + ") rotate(" + demo.huong.toFixed(0) + ")");
   }
+  const tt = t => { if ($("demoTT").textContent !== t) $("demoTT").textContent = t; };
   const DEMO_SPEED = 1 / 8;
-  function demoBuoc(t) {
-    const dt = demo.last ? Math.min((t - demo.last) / 1000, .1) : 0; demo.last = t;
+  function chayCanh(dt) {
     const v = p => DEMO_SPEED * dt * ((demo.dich === 1 ? 1 - p : p) < .1 ? .4 : 1);
     const toi = (p, ok) => ok ? (demo.dich > p ? Math.min(demo.dich, p + v(p)) : Math.max(demo.dich, p - v(p))) : p;
     if (demo.dich === 1) { demo.a = toi(demo.a, true); if (demo.hai) demo.b = toi(demo.b, demo.a > .35); }
     else { if (demo.hai) demo.b = toi(demo.b, true); demo.a = toi(demo.a, !demo.hai || demo.b < .65); }
-    demoVe();
-    const xong = demo.a === demo.dich && (!demo.hai || demo.b === demo.dich);
-    if (!xong) { $("demoTT").textContent = demo.dich ? "Đang mở" : "Đang đóng"; return requestAnimationFrame(demoBuoc); }
-    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào xong, tia hồng ngoại thông thì tự đóng"; demo.cho = setTimeout(() => { demo.dich = 0; demo.last = 0; requestAnimationFrame(demoBuoc); }, 2000); }
-    else { $("demoTT").textContent = "Đã đóng"; demo.chay = false; $("demoChay").disabled = false; }
+    return demo.a === demo.dich && (!demo.hai || demo.b === demo.dich);
   }
-  $("demoChay").onclick = () => { if (demo.chay) return; ghiSuKien("xem_demo"); demo.chay = true; $("demoChay").disabled = true; demo.dich = 1; demo.last = 0; requestAnimationFrame(demoBuoc); };
+  function demoBuoc(t) {
+    if (demo.lan !== demoBuoc.lan) return;
+    const dt = demo.last ? Math.min((t - demo.last) / 1000, .1) : 0; demo.last = t;
+    const xong = chayCanh(dt), dx = dichX(), song = $("dSong");
+    if (demo.buoc === "toi") {
+      const nhanh = demo.x < dx - 70 ? 85 : 30;
+      demo.x = Math.min(dx, demo.x + nhanh * dt);
+      if (demo.dich === 0 && demo.x >= dx - 175) { demo.dich = 1; demo.t0 = t; }
+      if (demo.dich === 1) { tt("Móc khoá trên xe tới gần cổng → cổng tự mở"); const r = ((t - demo.t0) / 900) % 1; song.setAttribute("r", (10 + r * 22).toFixed(1)); song.setAttribute("opacity", (1 - r).toFixed(2)); }
+      else tt("Xe đang về tới cổng…");
+      if (demo.x >= dx) { demo.buoc = "cho_mo"; song.setAttribute("opacity", "0"); }
+    } else if (demo.buoc === "cho_mo") {
+      tt(xong ? "Cổng đã mở hết — chạy thẳng vào sân" : "Cổng đang mở, chậm lại khi gần mở hết");
+      demo.huong = Math.max(0, demo.huong - 180 * dt);
+      if (xong && demo.huong === 0) demo.buoc = "vao";
+    } else if (demo.buoc === "vao") {
+      demo.y = Math.max(XE_SAN, demo.y - 55 * dt);
+      if (demo.y === XE_SAN) { demo.buoc = "bam"; demo.t0 = t; tt("Vào sân rồi: bấm Đóng trên điện thoại hoặc remote"); }
+    } else if (demo.buoc === "bam") {
+      if (t - demo.t0 > 1800) { demo.dich = 0; demo.buoc = "dong"; }
+    } else if (demo.buoc === "dong") {
+      tt(xong ? "Đã đóng. Cổng chỉ tự mở, không tự đóng." : "Đang đóng, gần đóng thì chạy chậm, đóng nhẹ");
+      if (xong) { demo.buoc = "xong"; $("demoChay").disabled = false; demoVe(); return; }
+    }
+    demoVe(); requestAnimationFrame(demoBuoc);
+  }
+  demoBuoc.lan = 0;
+  function batDauDemo() {
+    demoBuoc.lan++; demo.lan = demoBuoc.lan;
+    Object.assign(demo, { a: 0, b: 0, dich: 0, last: 0, buoc: "toi", x: 10, y: XE_Y, huong: 90 });
+    $("dSong").setAttribute("opacity", "0"); $("demoChay").disabled = true; demoVe(); requestAnimationFrame(demoBuoc);
+  }
+  $("demoChay").onclick = () => { ghiSuKien("xem_demo"); batDauDemo(); };
   [...$("demoSo").children].forEach(b => { b.onclick = () => {
     const hai = b.dataset.v === "2"; if (hai) ghiSuKien("chon_2_canh");
-    clearTimeout(demo.cho); demo.hai = hai; demo.a = demo.b = demo.dich = 0; demo.chay = false; $("demoChay").disabled = false; $("demoTT").textContent = "Đã đóng";
-    [...$("demoSo").children].forEach(x => x.classList.toggle("on", x === b)); demoVe();
-    $("fSo").value = hai ? "2" : "1"; if (hai) $("fLoai").value = "xoay_2";
+    demo.hai = hai; [...$("demoSo").children].forEach(x => x.classList.toggle("on", x === b));
+    datSoCanh(hai ? "2" : "1");
+    batDauDemo();
   }; });
-  demoVe();
+  demoVe(); setTimeout(batDauDemo, 300);
 
-  // ---------- Form ----------
-  ["fTen", "fSdt", "fTinh"].forEach(id => $(id).addEventListener("focus", () => ghiSuKien("bat_dau_dien"), { once: true }));
+  // ---------- Form gọn: bấm Giữ chỗ mới mở ----------
+  let soCanh = "1";
+  const datSoCanh = v => { soCanh = v; [...$("fSo").children].forEach(x => x.classList.toggle("on", x.dataset.v === v)); };
+  [...$("fSo").children].forEach(b => { b.onclick = () => datSoCanh(b.dataset.v); });
+  function moForm() {
+    ghiSuKien("bat_dau_dien");
+    if ($("xongCard").hidden) $("formCard").hidden = false;
+    const the = $("xongCard").hidden ? $("formCard") : $("xongCard");
+    the.scrollIntoView({ block: "start", behavior: "smooth" });
+    if ($("xongCard").hidden) setTimeout(() => $("fTen").focus({ preventScroll: true }), 400);
+    capNhatDinh();
+  }
+  $("moForm").onclick = moForm; $("dinhNut").onclick = moForm;
+  // thanh nút dưới đáy: hiện khi nút trong trang đã khuất và form chưa hiện trên màn hình
+  function capNhatDinh() {
+    const r1 = $("moForm").getBoundingClientRect(), f = $("formCard"), x = $("xongCard");
+    const nutKhuat = r1.bottom < 0 || r1.top > innerHeight;
+    const formThay = !f.hidden && f.getBoundingClientRect().top < innerHeight && f.getBoundingClientRect().bottom > 0;
+    $("dinh").classList.toggle("hien", nutKhuat && !formThay && x.hidden);
+  }
+  addEventListener("scroll", capNhatDinh, { passive: true }); addEventListener("resize", capNhatDinh); capNhatDinh();
+
   const chuanSdt = v => { let d = String(v || "").replace(/[^0-9+]/g, ""); if (d.startsWith("+84")) d = "0" + d.slice(3); else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2); return /^0[35789][0-9]{8}$/.test(d) ? d : null; };
   const loi = t => { $("fLoi").textContent = t || ""; };
   $("fGui").onclick = async () => {
@@ -229,15 +289,8 @@ textarea.inp{min-height:70px}
     if (ten.length < 2) return loi("Nhập họ tên.");
     if (!sdt) return loi("Số điện thoại chưa đúng. Nhập 10 số, bắt đầu bằng 0.");
     if (tinh.length < 2) return loi("Nhập tỉnh / thành.");
-    if (!$("fThai").value) return loi("Chọn ô \"Với giá 2.490.000 đ, anh/chị sẽ\".");
-    if (!$("fDongY").checked) return loi("Tick ô đồng ý để giữ chỗ.");
     loi("");
-    const d = { ten, sdt, tinh, loai_cong: $("fLoai").value, so_canh: $("fSo").value, thai_do: $("fThai").value, dong_y: true, phien: PHIEN };
-    const rong = Number(String($("fRong").value).replace(",", ".")); if (rong >= 0.5 && rong <= 5) d.rong_canh = Math.round(rong * 100) / 100;
-    if ($("fCot").value) d.cot = $("fCot").value;
-    if ($("fDien").value) d.dien = $("fDien").value;
-    if ($("fKhi").value) d.khi_nao = $("fKhi").value;
-    const gc = $("fGc").value.trim(); if (gc) d.ghi_chu = gc.slice(0, 300);
+    const d = { ten, sdt, tinh, so_canh: soCanh, dong_y: true, phien: PHIEN };
     if (NGUON) d.nguon = NGUON;
     $("fGui").disabled = true; $("fGui").textContent = "Đang gửi...";
     try {
@@ -245,12 +298,14 @@ textarea.inp{min-height:70px}
       await fb.set(fb.push(fb.ref(db, "giu_cho")), d);
       ghiSuKien("gui");
       $("formCard").hidden = true; $("xongCard").hidden = false;
-      $("xongTT").textContent = "Cảm ơn " + ten + ". Chúng tôi giữ giá 2.490.000 đ cho anh/chị và sẽ gọi số " + sdt + " khi có hàng.";
+      $("moForm").textContent = "Đã giữ chỗ ✓";
+      $("xongTT").textContent = "Cảm ơn " + ten + ". Chúng tôi giữ giá 2.450.000 đ cho anh/chị và sẽ gọi số " + sdt + " khi có hàng.";
       $("xongCard").scrollIntoView({ block: "start", behavior: "smooth" });
+      capNhatDinh();
     } catch (e) {
       ghiSuKien("gui_loi");
       loi("Chưa gửi được. Kiểm tra mạng rồi thử lại, hoặc nhắn Zalo 0385 308 262.");
-    } finally { $("fGui").disabled = false; $("fGui").textContent = "Giữ chỗ giá 2.490.000 đ"; }
+    } finally { $("fGui").disabled = false; $("fGui").textContent = "Giữ chỗ"; }
   };
 </script>
 </body>

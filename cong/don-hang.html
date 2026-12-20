@@ -130,7 +130,7 @@ textarea.inp{min-height:70px}
       <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem cổng chạy</button>
     </div>
     <p class="hint" id="demoTT">Đã đóng</p>
-    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Gần mở hết và gần đóng thì chạy chậm lại; tia hồng ngoại bị chắn thì cổng không tự đóng.</p>
+    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Gần mở hết và gần đóng thì chạy chậm lại; tia hồng ngoại bị chắn thì cổng không đóng.</p>
   </div>
 
   <!-- Đăng nhập -->
@@ -362,7 +362,7 @@ textarea.inp{min-height:70px}
     demoVe();
     const xong = demo.a === demo.dich && (!demo.hai || demo.b === demo.dich);
     if (!xong) { $("demoTT").textContent = demo.dich ? "Đang mở" : "Đang đóng"; return requestAnimationFrame(demoBuoc); }
-    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào xong, tia hồng ngoại thông thì tự đóng"; demo.cho = setTimeout(() => { demo.dich = 0; demo.last = 0; requestAnimationFrame(demoBuoc); }, 2000); }
+    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào sân rồi bấm Đóng"; demo.cho = setTimeout(() => { demo.dich = 0; demo.last = 0; requestAnimationFrame(demoBuoc); }, 2000); }
     else { $("demoTT").textContent = "Đã đóng"; demo.chay = false; $("demoChay").disabled = false; }
   }
   $("demoChay").onclick = () => { if (demo.chay) return; demo.chay = true; $("demoChay").disabled = true; demo.dich = 1; demo.last = 0; requestAnimationFrame(demoBuoc); };
@@ -494,12 +494,13 @@ textarea.inp{min-height:70px}
     [["Xem trang", n("xem")], ["Xem cổng chạy", n("xem_demo")], ["Bắt đầu điền", n("bat_dau_dien")], ["Gửi giữ chỗ", n("gui")]].forEach(([t, v]) => { const c = el("div"); c.append(el("b", "", String(v)), el("small", "", t)); p.append(c); });
     const ds = Object.values(gcDs).sort((a, b) => (b.tao_luc || 0) - (a.tao_luc || 0)), box = $("gcDs"); box.textContent = "";
     const dem = {}; ds.forEach(d => { dem[d.thai_do] = (dem[d.thai_do] || 0) + 1; });
-    box.append(el("p", "hint", ds.length + " người giữ chỗ · " + Object.keys(GC.thai_do).map(k => GC.thai_do[k] + ": " + (dem[k] || 0)).join(" · ")));
+    const demCanh = ds.filter(d => d.so_canh === "2").length;
+    box.append(el("p", "hint", ds.length + " người giữ chỗ · " + (ds.length - demCanh) + " bộ 1 cánh, " + demCanh + " bộ 2 cánh" + (Object.keys(dem).some(k => GC.thai_do[k]) ? " · " + Object.keys(GC.thai_do).map(k => GC.thai_do[k] + ": " + (dem[k] || 0)).join(" · ") : "")));
     ds.slice(0, 100).forEach(d => {
       const b = el("div", "don");
       b.append(el("b", "", d.ten + " · " + (d.sdt || "") + " · " + d.tinh));
-      b.append(el("p", "hint", [GC.loai_cong[d.loai_cong], "muốn chạy " + d.so_canh + " cánh", d.rong_canh ? "cánh " + d.rong_canh + " m" : "", GC.cot[d.cot], GC.dien[d.dien], GC.khi_nao[d.khi_nao]].filter(Boolean).join(" · ")));
-      b.append(el("p", "ck", GC.thai_do[d.thai_do] + (d.gia_chap_nhan ? " · thấy hợp lý: " + tien(d.gia_chap_nhan) : "") + " · " + ngayGio(d.tao_luc) + (d.nguon ? " · nguồn " + d.nguon : "")));
+      b.append(el("p", "hint", [GC.loai_cong[d.loai_cong], "bộ " + d.so_canh + " cánh", d.rong_canh ? "cánh " + d.rong_canh + " m" : "", GC.cot[d.cot], GC.dien[d.dien], GC.khi_nao[d.khi_nao]].filter(Boolean).join(" · ")));
+      b.append(el("p", "ck", [GC.thai_do[d.thai_do], d.gia_chap_nhan ? "thấy hợp lý: " + tien(d.gia_chap_nhan) : "", ngayGio(d.tao_luc), d.nguon ? "nguồn " + d.nguon : ""].filter(Boolean).join(" · ")));
       if (d.ghi_chu) b.append(el("p", "hint", "Ghi chú: " + d.ghi_chu));
       box.append(b);
     });
