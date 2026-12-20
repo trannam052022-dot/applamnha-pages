@@ -417,9 +417,10 @@ textarea.inp{min-height:70px}
         }, true));
       } else if (tab === "cho_gui") {
         const nx = el("input", "inp"); nx.placeholder = "Nhà xe / đơn vị giao (vd GHN, Viettel Post)"; nx.maxLength = 60;
-        const vd = el("input", "inp"); vd.placeholder = "Mã vận đơn"; vd.maxLength = 60;
-        b.append(nut("In lại tem", () => inTem(d)), nx, vd, nut("Đã gửi hàng", () => {
-          const v = vd.value.trim(); if (v.length < 4) { baoLoi("Nhập mã vận đơn.", true); return; }
+        const vd = el("input", "inp"); vd.placeholder = "Vd: VTP123456789"; vd.maxLength = 60;
+        const lb1 = el("label", "", "Nhà xe / đơn vị giao"), lb2 = el("label", "", "Mã vận đơn (in trên phiếu gửi, ít nhất 4 ký tự)");
+        b.append(nut("In lại tem", () => inTem(d)), lb1, nx, lb2, vd, nut("Đã gửi hàng", () => {
+          const v = vd.value.trim(); if (v.length < 4) { baoLoi("Mã vận đơn cần ít nhất 4 ký tự — là mã in trên phiếu gửi của nhà xe, không phải nơi gửi.", true); vd.focus(); return; }
           doiTT(id, d, "da_gui", { van_don: v, nha_xe: nx.value.trim().slice(0, 60) });
         }, true));
       }
