@@ -8,6 +8,8 @@
 <title>Cổng tự động tự lắp — giữ chỗ giá ưu đãi</title>
 <meta name="description" content="Bộ cổng tự động tự lắp cho cổng xoay 1–2 cánh, mở bằng điện thoại. Bộ 1 cánh giữ chỗ 2.890.000 đ, bộ 2 cánh 4.490.000 đ, chưa thu tiền.">
 <script src="../aln-esc.js"></script>
+<!-- Chặn đo lường khi máy nội bộ (?internal=1) — phải nạp trước Pixel/gtag -->
+<script src="/scripts/aln-optout.js"></script>
 <!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
 <script src="/aln-consent.js?v=5"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5CSL1TF0RC"></script>
@@ -209,6 +211,7 @@ textarea.inp{min-height:70px}
   })();
   async function ghiSuKien(loai) {
     if (daGhi[loai]) return; daGhi[loai] = true;
+    if (window.ALN_INTERNAL) return; // máy nội bộ: không tính vào phễu thăm dò
     if (window.gtag) gtag("event", "aln_cong_gc_" + loai);
     try { await san; const e = { loai, phien: PHIEN, t: fb.serverTimestamp() }; if (NGUON) e.nguon = NGUON; await fb.set(fb.push(fb.ref(db, "su_kien_gc")), e); } catch (_) {}
   }
