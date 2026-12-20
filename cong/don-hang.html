@@ -18,13 +18,13 @@
 </script>
 <!-- End GA4 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f7f9fb;--panel:#ffffff;--soft:#eef2f6;--line:#e1e7ee;--line2:#c9d3de;--ink:#1a2634;--mute:#5b6b7f;--gold:#98690a;--gold2:#b8860b;--red:#dc2626;--ok:#15803d;--shadow:0 1px 2px rgba(38,28,8,.04),0 3px 10px rgba(38,28,8,.05)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif}
-h1,h2{font-family:Syne,"DM Sans",sans-serif;font-weight:700;line-height:1.25;margin:0;letter-spacing:.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+h1,h2{font-family:Oswald,"Be Vietnam Pro",sans-serif;font-weight:600;line-height:1.25;margin:0;letter-spacing:.01em}
 .app{max-width:520px;margin:0 auto;padding:16px 16px 80px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 header h1{flex:1;font-size:19px}
@@ -35,7 +35,7 @@ header h1{flex:1;font-size:19px}
 .card h2{font-size:18px;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px;margin:6px 0}
 label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
-.inp{width:100%;min-height:46px;font:16px "DM Sans",sans-serif;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:8px 12px;margin-top:4px}
+.inp{width:100%;min-height:46px;font:16px "Be Vietnam Pro",sans-serif;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:8px 12px;margin-top:4px}
 textarea.inp{min-height:70px}
 .btn{min-height:46px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:8px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px}
 .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:var(--gold);box-shadow:0 6px 18px rgba(152,105,10,.22)}
@@ -56,7 +56,7 @@ textarea.inp{min-height:70px}
 .alert.loi{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
 .so{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .so div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}
-.so b{display:block;font-size:22px;font-family:Syne,sans-serif}
+.so b{display:block;font-size:22px;font-family:Oswald,sans-serif;font-weight:600}
 .so small{color:var(--mute);font-size:12px}
 .hang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hang .inp{flex:1}
@@ -67,13 +67,13 @@ textarea.inp{min-height:70px}
 .seg2 button.on{background:var(--gold);color:#fff;font-weight:600}
 .chu{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:6px}
 .chu i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
-#demoTT{font-family:Syne,sans-serif;font-size:16px;color:var(--ink)}
+#demoTT{font-family:"Be Vietnam Pro",sans-serif;font-weight:600;font-size:16px;color:var(--ink)}
 #tem{display:none}
 @media print{
   @page{size:100mm 150mm;margin:0}
   body{background:#fff!important;color:#000!important}
   body>*:not(#tem){display:none!important}
-  #tem{display:block;width:100mm;height:150mm;padding:5mm;font:11pt/1.35 "DM Sans",Arial,sans-serif;color:#000;overflow:hidden}
+  #tem{display:block;width:100mm;height:150mm;padding:5mm;font:11pt/1.35 "Be Vietnam Pro",Arial,sans-serif;color:#000;overflow:hidden}
   #tem .tdau{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:2mm}
   #tem .tma{font:700 20pt/1.1 Arial,sans-serif;letter-spacing:1px}
   #tem .tgoi{font-size:11pt;margin-top:1mm}
@@ -362,7 +362,7 @@ textarea.inp{min-height:70px}
     demoVe();
     const xong = demo.a === demo.dich && (!demo.hai || demo.b === demo.dich);
     if (!xong) { $("demoTT").textContent = demo.dich ? "Đang mở" : "Đang đóng"; return requestAnimationFrame(demoBuoc); }
-    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe vào sân rồi bấm Đóng"; demo.cho = setTimeout(() => { demo.dich = 0; demo.last = 0; requestAnimationFrame(demoBuoc); }, 2000); }
+    if (demo.dich === 1) { $("demoTT").textContent = "Đã mở — xe qua hết tia hồng ngoại thì tự đóng"; demo.cho = setTimeout(() => { demo.dich = 0; demo.last = 0; requestAnimationFrame(demoBuoc); }, 2000); }
     else { $("demoTT").textContent = "Đã đóng"; demo.chay = false; $("demoChay").disabled = false; }
   }
   $("demoChay").onclick = () => { if (demo.chay) return; demo.chay = true; $("demoChay").disabled = true; demo.dich = 1; demo.last = 0; requestAnimationFrame(demoBuoc); };
