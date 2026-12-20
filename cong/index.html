@@ -333,6 +333,8 @@ const $=id=>document.getElementById(id);
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const C=window.CONG={live:false,send:null};
 let SPEED=1/8;
+// Giong firmware: 10% hanh trinh cuoi (ca khi mo lan khi dong) chay cham, con khoang 40% toc do
+const kv=(p,d)=>(d>0?1-p:p)<.1?.4:1;
 let pos=0,posB=0,hai=false,tChay=0,TRE=2,dir=0,amp=0,online=true,lampOn=true,limit=4.0,rev=false,timer=null,learning=false,autoSec=0,cd=null,lastMin=now();
 const sched=[{t:'06:30',a:'Mở cổng',d:'Thứ 2 – Thứ 6',on:true},{t:'22:00',a:'Đóng cổng',d:'Hằng ngày',on:true}];
 const packs=[
@@ -384,7 +386,7 @@ function tick(t){
     if(buoc2(dt)){const d=dir;dir=0;amp=0;C.luuViTri();addLog(d>0?'Mở xong 2 cánh':'Đóng xong 2 cánh','Bo mạch · công tắc hành trình');if(d>0&&autoSec&&!C.live)cd=autoSec}
   }
   else if(dir){
-    pos+=dir*SPEED*dt;amp=C.live?0:2+Math.random()*.4;if(hai)posB=pos;
+    pos+=dir*SPEED*kv(pos,dir)*dt;amp=C.live?0:2+Math.random()*.4;if(hai)posB=pos;
     if(pos>=1||pos<=0){pos=Math.max(0,Math.min(1,pos));const d=dir;dir=0;amp=0;C.luuViTri();addLog(d>0?'Mở xong':'Đóng xong','Bo mạch · công tắc hành trình');if(learning)learnStep(d);else if(d>0&&autoSec&&!C.live)cd=autoSec}
   }
   if(cd!==null&&!dir){cd-=dt*5;if(cd<=0){cd=null;go(-1,'Tự đóng')}}
@@ -397,11 +399,11 @@ function tick(t){
 function buoc2(dt){
   tChay+=dt;const v=SPEED*dt;amp=C.live?0:2+Math.random()*.4;
   if(dir>0){
-    pos=Math.min(1,pos+v);
-    if(tChay>=TRE&&(pos>=.3||pos>=1))posB=Math.min(1,posB+v);
+    pos=Math.min(1,pos+v*kv(pos,1));
+    if(tChay>=TRE&&(pos>=.3||pos>=1))posB=Math.min(1,posB+v*kv(posB,1));
   }else{
-    posB=Math.max(0,posB-v);
-    if(tChay>=TRE){const toi=posB>0?.12:0;if(pos>toi)pos=Math.max(toi,pos-v)}
+    posB=Math.max(0,posB-v*kv(posB,-1));
+    if(tChay>=TRE){const toi=posB>0?.12:0;if(pos>toi)pos=Math.max(toi,pos-v*kv(pos,-1))}
   }
   return dir>0?(pos>=1&&posB>=1):(pos<=0&&posB<=0);
 }

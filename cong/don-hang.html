@@ -127,7 +127,7 @@ textarea.inp{min-height:70px}
       <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem cổng chạy</button>
     </div>
     <p class="hint" id="demoTT">Đã đóng</p>
-    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Gần đóng thì chạy chậm lại; tia hồng ngoại bị chắn thì cổng không tự đóng.</p>
+    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Gần mở hết và gần đóng thì chạy chậm lại; tia hồng ngoại bị chắn thì cổng không tự đóng.</p>
   </div>
 
   <!-- Đăng nhập -->
@@ -343,7 +343,7 @@ textarea.inp{min-height:70px}
     $("dB").style.display = demo.hai ? "" : "none"; $("dFix").style.display = demo.hai ? "none" : "";
   }
   function demoBuoc() {
-    const v = p => demo.dich === 0 && p < .15 ? .004 : .012;   // gần đóng thì chậm
+    const v = p => (demo.dich === 1 ? 1 - p : p) < .1 ? .005 : .012;   // 10% cuối (mở lẫn đóng) chạy chậm, giống firmware
     const toi = (p, ok) => ok ? (demo.dich > p ? Math.min(demo.dich, p + v(p)) : Math.max(demo.dich, p - v(p))) : p;
     if (demo.dich === 1) { demo.a = toi(demo.a, true); if (demo.hai) demo.b = toi(demo.b, demo.a > .35); }
     else { if (demo.hai) demo.b = toi(demo.b, true); demo.a = toi(demo.a, !demo.hai || demo.b < .65); }
