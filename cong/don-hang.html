@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0a1224">
+<meta name="theme-color" content="#f7f9fb">
 <title>Đặt bộ cổng tự động — ALN</title>
 <script src="../aln-esc.js"></script>
 <!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
@@ -18,43 +18,45 @@
 </script>
 <!-- End GA4 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a1224;--panel:#111c33;--line:#22304f;--ink:#eef1f7;--mute:#9aa6bf;--gold:#d4a017;--red:#ff5a4f;--ok:#4cc38a}
+:root{color-scheme:light;--bg:#f7f9fb;--panel:#ffffff;--soft:#eef2f6;--line:#e1e7ee;--line2:#c9d3de;--ink:#1a2634;--mute:#5b6b7f;--gold:#98690a;--gold2:#b8860b;--red:#dc2626;--ok:#15803d;--shadow:0 1px 2px rgba(38,28,8,.04),0 3px 10px rgba(38,28,8,.05)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
-h1,h2{font-family:Oswald,"Be Vietnam Pro",sans-serif;font-weight:600;line-height:1.25;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2{font-family:Syne,"DM Sans",sans-serif;font-weight:700;line-height:1.25;margin:0;letter-spacing:.01em}
 .app{max-width:520px;margin:0 auto;padding:16px 16px 80px}
-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-header h1{flex:1;font-size:22px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+header h1{flex:1;font-size:19px}
+.logo{width:34px;height:34px;border-radius:9px;overflow:hidden;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.logo img{width:100%;height:100%;display:block}
 .lk{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0;font:inherit;font-size:14px;cursor:pointer}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-.card h2{font-size:19px;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin-bottom:6px}
 .hint{color:var(--mute);font-size:14px;margin:6px 0}
 label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
-.inp{width:100%;min-height:46px;font:16px "Be Vietnam Pro",sans-serif;border-radius:12px;border:1px solid var(--line);background:#0d1730;color:var(--ink);padding:8px 12px;margin-top:4px}
+.inp{width:100%;min-height:46px;font:16px "DM Sans",sans-serif;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:8px 12px;margin-top:4px}
 textarea.inp{min-height:70px}
-.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#1a2742;color:var(--ink);padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;margin-top:10px}
-.btn.gold{background:var(--gold);color:#0a1224;border-color:var(--gold);font-weight:600}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:8px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:var(--gold);box-shadow:0 6px 18px rgba(152,105,10,.22)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,.inp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.tabs button{min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
-.tabs button.on{background:var(--gold);color:#0a1224;border-color:var(--gold)}
+.tabs button{min-height:40px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 .don{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .don:first-of-type{border-top:0;margin-top:0;padding-top:0}
 .don b{font-size:16px}
-.tt{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;background:#22304f;margin-left:6px}
-.tt.ok{background:#14422e}.tt.cho{background:#4a3a0c}.tt.huy{background:#3a1416}
-.qr{display:block;width:240px;max-width:100%;margin:10px auto;border-radius:12px;background:#fff}
+.tt{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;background:var(--soft);margin-left:6px}
+.tt.ok{background:#dcfce7;color:#166534}.tt.cho{background:#fef3c7;color:#92400e}.tt.huy{background:#fee2e2;color:#991b1b}
+.qr{display:block;width:240px;max-width:100%;margin:10px auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .ck{font-size:15px}
 .ck li{margin:3px 0}
-.alert{margin-top:12px;border-radius:12px;padding:10px 12px;background:#13283d;border:1px solid #3d6ea8;font-size:15px}
-.alert.loi{background:#3a1416;border-color:var(--red)}
+.alert{margin-top:12px;border-radius:12px;padding:10px 12px;background:#eff6ff;border:1px solid #93c5fd;font-size:15px}
+.alert.loi{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
 .so{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.so div{background:#0d1730;border-radius:12px;padding:8px;text-align:center}
-.so b{display:block;font-size:22px;font-family:Oswald,sans-serif}
+.so div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}
+.so b{display:block;font-size:22px;font-family:Syne,sans-serif}
 .so small{color:var(--mute);font-size:12px}
 .hang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hang .inp{flex:1}
@@ -62,16 +64,16 @@ textarea.inp{min-height:70px}
 .demo .hang{justify-content:space-between;margin-top:6px}
 .seg2{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .seg2 button{min-height:40px;border:0;background:none;color:var(--ink);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
-.seg2 button.on{background:var(--gold);color:#0a1224;font-weight:600}
+.seg2 button.on{background:var(--gold);color:#fff;font-weight:600}
 .chu{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:6px}
 .chu i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
-#demoTT{font-family:Oswald,sans-serif;font-size:17px}
+#demoTT{font-family:Syne,sans-serif;font-size:16px;color:var(--ink)}
 #tem{display:none}
 @media print{
   @page{size:100mm 150mm;margin:0}
   body{background:#fff!important;color:#000!important}
   body>*:not(#tem){display:none!important}
-  #tem{display:block;width:100mm;height:150mm;padding:5mm;font:11pt/1.35 "Be Vietnam Pro",Arial,sans-serif;color:#000;overflow:hidden}
+  #tem{display:block;width:100mm;height:150mm;padding:5mm;font:11pt/1.35 "DM Sans",Arial,sans-serif;color:#000;overflow:hidden}
   #tem .tdau{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:2mm}
   #tem .tma{font:700 20pt/1.1 Arial,sans-serif;letter-spacing:1px}
   #tem .tgoi{font-size:11pt;margin-top:1mm}
@@ -92,6 +94,7 @@ textarea.inp{min-height:70px}
 <body>
 <div class="app">
   <header>
+    <a href="/" class="logo" aria-label="Về trang chủ applamnha.vn"><img src="/icon-192.png" alt="ALN"></a>
     <h1>Bộ cổng tự động</h1>
     <span class="hint" id="acct"></span>
     <button class="lk" id="btnLogout" hidden>Thoát</button>
@@ -102,26 +105,26 @@ textarea.inp{min-height:70px}
   <div class="card demo" id="demoCard">
     <h2>Cổng chạy thế nào</h2>
     <svg viewBox="0 58 360 194" role="img" aria-label="Hình minh hoạ cổng nhìn từ trên xuống">
-      <text x="180" y="76" fill="#9aa6bf" font-size="12" text-anchor="middle">SÂN NHÀ</text>
-      <text x="180" y="246" fill="#9aa6bf" font-size="12" text-anchor="middle">ĐƯỜNG</text>
-      <rect x="8" y="196" width="40" height="22" fill="#2a3657"/>
-      <rect x="312" y="196" width="40" height="22" fill="#2a3657"/>
-      <text x="26" y="232" fill="#9aa6bf" font-size="10" text-anchor="middle">trụ</text>
-      <text x="334" y="232" fill="#9aa6bf" font-size="10" text-anchor="middle">trụ</text>
-      <rect x="338" y="166" width="8" height="30" rx="1.5" fill="#38bdf8"/>
-      <line id="dIr" x1="52" y1="226" x2="308" y2="226" stroke="#ff5a4f" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
-      <g id="dFix"><line x1="48" y1="207" x2="180" y2="207" stroke="#5d6a88" stroke-width="7" stroke-linecap="round"/><text x="114" y="194" fill="#9aa6bf" font-size="10" text-anchor="middle">cánh chốt cố định</text></g>
+      <text x="180" y="76" fill="#5b6b7f" font-size="12" text-anchor="middle">SÂN NHÀ</text>
+      <text x="180" y="246" fill="#5b6b7f" font-size="12" text-anchor="middle">ĐƯỜNG</text>
+      <rect x="8" y="196" width="40" height="22" fill="#cbd5e1"/>
+      <rect x="312" y="196" width="40" height="22" fill="#cbd5e1"/>
+      <text x="26" y="232" fill="#5b6b7f" font-size="10" text-anchor="middle">trụ</text>
+      <text x="334" y="232" fill="#5b6b7f" font-size="10" text-anchor="middle">trụ</text>
+      <rect x="338" y="166" width="8" height="30" rx="1.5" fill="#0284c7"/>
+      <line id="dIr" x1="52" y1="226" x2="308" y2="226" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
+      <g id="dFix"><line x1="48" y1="207" x2="180" y2="207" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/><text x="114" y="194" fill="#5b6b7f" font-size="10" text-anchor="middle">cánh chốt cố định</text></g>
       <g id="dB" style="display:none">
-        <rect x="14" y="166" width="8" height="30" rx="1.5" fill="#38bdf8"/>
-        <line id="dLeafB" x1="48" y1="207" x2="180" y2="207" stroke="#d4a017" stroke-width="7" stroke-linecap="round"/>
-        <line id="dCylB" x1="18" y1="172" x2="127" y2="207" stroke="#eef1f7" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="48" cy="207" r="5" fill="#eef1f7"/>
+        <rect x="14" y="166" width="8" height="30" rx="1.5" fill="#0284c7"/>
+        <line id="dLeafB" x1="48" y1="207" x2="180" y2="207" stroke="#b8860b" stroke-width="7" stroke-linecap="round"/>
+        <line id="dCylB" x1="18" y1="172" x2="127" y2="207" stroke="#1a2634" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="48" cy="207" r="5" fill="#1a2634"/>
       </g>
-      <line id="dLeaf" x1="312" y1="207" x2="180" y2="207" stroke="#d4a017" stroke-width="7" stroke-linecap="round"/>
-      <line id="dCyl" x1="342" y1="172" x2="233" y2="207" stroke="#eef1f7" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="312" cy="207" r="5" fill="#eef1f7"/>
+      <line id="dLeaf" x1="312" y1="207" x2="180" y2="207" stroke="#b8860b" stroke-width="7" stroke-linecap="round"/>
+      <line id="dCyl" x1="342" y1="172" x2="233" y2="207" stroke="#1a2634" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="312" cy="207" r="5" fill="#1a2634"/>
     </svg>
-    <div class="chu"><span><i style="background:#38bdf8"></i>bản mã bắt vào trụ</span><span><i style="background:#eef1f7"></i>xilanh</span><span><i style="background:#d4a017"></i>cánh cổng</span><span><i style="background:#ff5a4f"></i>tia hồng ngoại</span></div>
+    <div class="chu"><span><i style="background:#0284c7"></i>bản mã bắt vào trụ</span><span><i style="background:#1a2634"></i>xilanh</span><span><i style="background:#b8860b"></i>cánh cổng</span><span><i style="background:#dc2626"></i>tia hồng ngoại</span></div>
     <div class="hang">
       <div class="seg2" id="demoSo"><button type="button" data-v="1" class="on">1 cánh</button><button type="button" data-v="2">2 cánh</button></div>
       <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem cổng chạy</button>
