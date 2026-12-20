@@ -18,6 +18,22 @@
   gtag('config', 'G-5CSL1TF0RC');
 </script>
 <!-- End GA4 -->
+<!-- Meta Pixel riêng cho bộ kit cổng (Cổng Tự Động Tự Lắp) — không dùng Pixel ALN -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('set', 'autoConfig', false, '1909834173350560');
+fbq('consent', window.ALN_QC===true?'grant':'revoke');
+fbq('init', '1909834173350560');
+fbq('track', 'PageView');
+</script>
+<!-- End Meta Pixel -->
 <!-- ALN-PHAP-NHAN-BO-QUA -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
@@ -197,6 +213,18 @@ textarea.inp{min-height:70px}
     try { await san; const e = { loai, phien: PHIEN, t: fb.serverTimestamp() }; if (NGUON) e.nguon = NGUON; await fb.set(fb.push(fb.ref(db, "su_kien_gc")), e); } catch (_) {}
   }
   ghiSuKien("xem");
+  // Pixel: chỉ gửi khi khách đồng ý cookie Quảng cáo; bấm trước khi đồng ý thì giữ
+  // trong bộ nhớ trang, đồng ý rồi mới gửi (cùng eventID, Meta không đếm trùng).
+  const choPx = [];
+  function daDongYQc() { return window.ALN_QC === true || (window.alnConsent && window.alnConsent.qc && window.alnConsent.qc() === true); }
+  function px(loai, ten, tt, id) {
+    if (!window.fbq) return;
+    if (daDongYQc()) fbq(loai, ten, tt, { eventID: id }); else choPx.push([loai, ten, tt, id]);
+  }
+  document.addEventListener("aln:consent", (e) => {
+    if (!e.detail || !e.detail.quang_cao) { choPx.length = 0; return; }
+    while (choPx.length) { const a = choPx.shift(); fbq(a[0], a[1], a[2], { eventID: a[3] }); }
+  });
 
   // ---------- Hình minh hoạ: xe về, cổng tự mở ----------
   const demo = { hai: false, a: 0, b: 0, dich: 0, last: 0, buoc: "toi", x: -40, y: 238, huong: 90, cho: 0, t0: 0, lan: 0 };
@@ -254,7 +282,7 @@ textarea.inp{min-height:70px}
     Object.assign(demo, { a: 0, b: 0, dich: 0, last: 0, buoc: "toi", x: 10, y: XE_Y, huong: 90 });
     $("dSong").setAttribute("opacity", "0"); $("demoChay").disabled = true; demoVe(); requestAnimationFrame(demoBuoc);
   }
-  $("demoChay").onclick = () => { ghiSuKien("xem_demo"); batDauDemo(); };
+  $("demoChay").onclick = () => { if (!daGhi.xem_demo) px("track", "ViewContent", { content_name: "cong-demo" }, "xem-" + PHIEN); ghiSuKien("xem_demo"); batDauDemo(); };
   [...$("demoSo").children].forEach(b => { b.onclick = () => {
     const hai = b.dataset.v === "2"; if (hai) ghiSuKien("chon_2_canh");
     demo.hai = hai; [...$("demoSo").children].forEach(x => x.classList.toggle("on", x === b));
@@ -308,6 +336,8 @@ textarea.inp{min-height:70px}
       await san; d.tao_luc = fb.serverTimestamp();
       await fb.set(fb.push(fb.ref(db, "giu_cho")), d);
       ghiSuKien("gui");
+      px("trackCustom", "GiuChoCong", { so_canh: soCanh, nguon: NGUON || "khac" }, "giucho-" + PHIEN);
+      (window.dataLayer = window.dataLayer || []).push({ event: "aln_lead_submit", form_name: "cong-giu-cho" });
       $("formCard").hidden = true; $("xongCard").hidden = false;
       $("moForm").textContent = "Đã giữ chỗ ✓";
       $("xongTT").textContent = "Cảm ơn " + ten + ". Chúng tôi giữ giá " + GIA[soCanh].giu + " (bộ " + soCanh + " cánh) cho anh/chị và sẽ gọi số " + sdt + " khi có hàng.";
