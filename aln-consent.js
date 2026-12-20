@@ -138,14 +138,19 @@
     return e;
   }
 
+  function chuTrang(ten, macDinh) {
+    try { var m = d.querySelector('meta[name="' + ten + '"]'); var c = m && m.getAttribute('content'); if (c) return c; } catch (e) {}
+    return macDinh;
+  }
   function dungThanh() {
     if (thanh) return thanh;
     css();
     thanh = el('div', { 'class': 'aln-ck', role: 'region', 'aria-label': 'Thông báo cookie', id: 'alnCk' });
     var vao = el('div', { 'class': 'aln-ck-in' });
     var p = el('p');
-    // Câu chữ Nam duyệt 10/10/2026.
-    p.appendChild(el('b', null, 'ALN sẽ nhắc lại bảng dự toán cho bạn trên Facebook.'));
+    // Câu chữ Nam duyệt 10/10/2026. Trang không thuộc ALN (vd /cong/) tự đặt câu riêng
+    // bằng <meta name="aln-ck-thanh|aln-ck-qc|aln-ck-dl" content="...">.
+    p.appendChild(el('b', null, chuTrang('aln-ck-thanh', 'ALN sẽ nhắc lại bảng dự toán cho bạn trên Facebook.')));
     var nut = el('div', { 'class': 'aln-ck-nut' });
     var dy = el('button', { type: 'button', 'class': 'ck-chinh', 'data-ck': 'dong_y' }, 'Đồng ý');
     var tu = el('button', { type: 'button', 'class': 'ck-phu', 'data-ck': 'tuy_chinh', 'aria-haspopup': 'dialog' }, 'Tuỳ chỉnh');
@@ -199,8 +204,8 @@
       return ip;
     }
     // Mặc định tắt; mở lại từ "Cài đặt cookie" thì hiện đúng lựa chọn đang có.
-    var ipDo = dong('alnCkDoLuong', 'Đo lường', 'Giúp ALN biết khách dùng trang thế nào để làm trang dễ dùng hơn.', !!doc() && hienTai.do_luong);
-    var ipQc = dong('alnCkQuangCao', 'Quảng cáo', 'Để nhắc lại bảng dự toán của bạn trên Facebook.', !!doc() && hienTai.quang_cao);
+    var ipDo = dong('alnCkDoLuong', 'Đo lường', chuTrang('aln-ck-dl', 'Giúp ALN biết khách dùng trang thế nào để làm trang dễ dùng hơn.'), !!doc() && hienTai.do_luong);
+    var ipQc = dong('alnCkQuangCao', 'Quảng cáo', chuTrang('aln-ck-qc', 'Để nhắc lại bảng dự toán của bạn trên Facebook.'), !!doc() && hienTai.quang_cao);
     var chan = el('div', { 'class': 'ck-chan' });
     var cs = el('a', { href: CHINH_SACH, target: '_blank', rel: 'noopener' }, 'Chính sách quyền riêng tư');
     var nutDong = el('button', { type: 'button', 'class': 'ck-lk' }, 'Đóng');
