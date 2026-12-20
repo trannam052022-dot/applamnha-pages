@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f9fb">
-<title>Đặt bộ cổng tự động — ALN</title>
+<title>Đặt bộ cổng tự động · Tự lắp</title>
 <script src="../aln-esc.js"></script>
 <!-- Google Analytics 4 (ALN — G-5CSL1TF0RC, tách riêng khỏi property TK.HOUSE) -->
 <meta name="aln-ck-thanh" content="Cho phép cookie để chúng tôi biết quảng cáo trên Facebook có hiệu quả không.">
@@ -97,7 +97,7 @@ textarea.inp{min-height:70px}
 <body>
 <div class="app">
   <header>
-    <a href="/" class="logo" aria-label="Về trang chủ applamnha.vn"><img src="/icon-192.png" alt="ALN"></a>
+    <a href="/cong/" class="logo" aria-label="Cổng tự động · Tự lắp"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" fill="#98690a"/><rect x="4" y="21" width="5" height="4" fill="#fff" opacity=".85"/><rect x="25" y="21" width="5" height="4" fill="#fff" opacity=".85"/><line x1="9" y1="23" x2="15" y2="14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><line x1="25" y1="23" x2="19" y2="14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></a>
     <h1>Bộ cổng tự động</h1>
     <span class="hint" id="acct"></span>
     <button class="lk" id="btnLogout" hidden>Thoát</button>
@@ -139,7 +139,7 @@ textarea.inp{min-height:70px}
   <!-- Đăng nhập -->
   <div class="card" id="dnBox" hidden>
     <h2>Đăng nhập bằng số điện thoại</h2>
-    <p class="hint">Nhập số điện thoại, ALN gửi mã 6 số qua tin nhắn. Đơn hàng gắn với số này.</p>
+    <p class="hint">Nhập số điện thoại, chúng tôi gửi mã 6 số qua tin nhắn. Đơn hàng gắn với số này.</p>
     <input class="inp" id="dnSdt" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Số điện thoại, vd 0909 123 456" maxlength="16">
     <button class="btn gold" id="dnGui">Gửi mã</button>
     <div id="dnBuoc2" hidden>
@@ -147,7 +147,7 @@ textarea.inp{min-height:70px}
       <button class="btn gold" id="dnXac">Xác nhận</button>
     </div>
     <p class="hint" id="dnTT"></p>
-    <button class="lk" id="dnGoogle">Đăng nhập Google (dành cho nhân viên ALN)</button>
+    <button class="lk" id="dnGoogle">Đăng nhập Google (dành cho nhân viên)</button>
     <div id="dnCaptcha"></div>
   </div>
 
@@ -309,7 +309,7 @@ textarea.inp{min-height:70px}
       $("dnBuoc2").hidden = false; $("dnMa").focus();
       $("dnTT").textContent = "Đã gửi mã tới " + hienSdt(sdt) + ".";
     } catch (e) {
-      $("dnTT").textContent = e.code === "auth/too-many-requests" ? "Gửi mã quá nhiều lần. Thử lại sau ít phút." : "Chưa gửi được mã (" + (e.code || e.message) + "). Gọi ALN 0909 829 696.";
+      $("dnTT").textContent = e.code === "auth/too-many-requests" ? "Gửi mã quá nhiều lần. Thử lại sau ít phút." : "Chưa gửi được mã (" + (e.code || e.message) + "). Gọi hoặc nhắn Zalo 0385 308 262.";
       try { rv && rv.clear(); } catch (e2) {} rv = null;
     } finally { $("dnGui").disabled = false; }
   };
@@ -385,7 +385,7 @@ textarea.inp{min-height:70px}
     if (cu && [...sel.options].some(o => o.value === cu)) sel.value = cu;
     const mo = cauhinh.mo_ban === true && sel.options.length > 0;
     $("datForm").hidden = !mo || !$("datXong").hidden;
-    $("datTT").textContent = mo ? "Trả trước tiền cọc (tiền ship) bằng chuyển khoản. Phần còn lại trả khi nhận hàng." : "Hiện chưa mở bán. Anh/chị để lại số qua Zalo 0909 829 696, ALN báo khi có hàng.";
+    $("datTT").textContent = mo ? "Trả trước tiền cọc (tiền ship) bằng chuyển khoản. Phần còn lại trả khi nhận hàng." : "Hiện chưa mở bán. Anh/chị để lại số qua Zalo 0385 308 262, chúng tôi báo khi có hàng.";
     tinhTong();
   }
   const TEN_VUNG = { nam: "Miền Nam", trung: "Miền Trung, Tây Nguyên", bac: "Miền Bắc" };
@@ -453,7 +453,7 @@ textarea.inp{min-height:70px}
         b.append(el("p", "ck", "Chuyển " + tien(d.coc) + (tk.so_tk ? " vào " + tk.ngan_hang + " " + tk.so_tk + " (" + (tk.chu_tk || "") + ")" : "") + ", nội dung: " + noiDungCk(d)));
         b.append(nut("Tôi đã chuyển khoản", () => doiTT(id, d, "khach_bao_ck"), true), document.createTextNode(" "), nut("Huỷ đơn", () => { if (confirm("Huỷ đơn " + d.ma + "?")) doiTT(id, d, "huy"); }));
       } else if (d.trang_thai === "khach_bao_ck") {
-        b.append(el("p", "hint", "ALN kiểm tra tài khoản rồi xác nhận, thường trong ngày làm việc."));
+        b.append(el("p", "hint", "Chúng tôi kiểm tra tài khoản rồi xác nhận, thường trong ngày làm việc."));
         b.append(nut("Huỷ đơn", () => { if (confirm("Huỷ đơn " + d.ma + "? Nếu đã chuyển cọc, gọi 0385 308 262 để được hỗ trợ.")) doiTT(id, d, "huy"); }));
       } else if (d.trang_thai === "da_gui") {
         b.append(el("p", "ck", "Đã gửi " + (d.nha_xe ? "qua " + d.nha_xe + " " : "") + "· mã vận đơn " + (d.van_don || "")));
