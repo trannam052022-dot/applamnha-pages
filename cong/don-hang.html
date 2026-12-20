@@ -208,6 +208,12 @@ textarea.inp{min-height:70px}
       <label for="kho3">Kho: bộ nâng cấp</label><input class="inp" id="kho3" inputmode="numeric">
       <button class="btn gold" id="chLuu">Lưu</button>
     </div>
+    <div class="card" id="gcCard" hidden>
+      <h2>Thăm dò giữ chỗ</h2>
+      <p class="hint">Trang <a href="giu-cho.html" target="_blank" rel="noopener">giu-cho.html</a>. Số phiên khác nhau theo từng bước, 30 ngày gần nhất.</p>
+      <div class="so" id="gcPheu"></div>
+      <div id="gcDs"></div>
+    </div>
   </section>
 </div>
 
@@ -464,9 +470,39 @@ textarea.inp{min-height:70px}
   function moNhanSu() {
     $("vNs").hidden = false; $("demoCard").hidden = true;
     $("cauHinhCard").hidden = vai !== "quan_tri";
+    $("gcCard").hidden = vai !== "quan_tri";
+    if (vai === "quan_tri") {
+      nghe(ref(db, "su_kien_gc"), s => { gcSuKien = s.val() || {}; veGiuCho(); });
+      nghe(ref(db, "giu_cho"), s => { gcDs = s.val() || {}; veGiuCho(); });
+    }
     if (vai === "dong_goi") tab = "dong_goi";
     nghe(ref(db, "don_hang"), s => { tatCa = s.val() || {}; veNs(); });
     nghe(ref(db, "kho"), s => { kho = s.val() || {}; veNs(); veCauHinh(); });
+  }
+  // ---------- Thăm dò giữ chỗ (quản trị) ----------
+  let gcSuKien = {}, gcDs = {};
+  const GC = { loai_cong: { xoay_2: "Xoay 2 cánh", xoay_1: "Xoay 1 cánh", truot: "Cổng trượt", khac: "Khác" },
+    thai_do: { mua_ngay: "Mua ngay khi có hàng", can_nhac: "Cân nhắc", tim_hieu: "Chỉ tìm hiểu" },
+    khi_nao: { ngay: "Cần ngay", truoc_tet: "Trước Tết", sau_tet: "Sau Tết", tim_hieu: "Chưa biết" },
+    cot: { sat: "Cột sắt", xay: "Cột xây", khac: "Cột khác" }, dien: { co: "Có ổ điện", khong: "Không có điện", chua_ro: "Điện chưa rõ" } };
+  function veGiuCho() {
+    if ($("gcCard").hidden) return;
+    const tu = Date.now() - 30 * 864e5, phien = {};
+    Object.values(gcSuKien).forEach(e => { if ((e.t || 0) >= tu) (phien[e.loai] = phien[e.loai] || new Set()).add(e.phien); });
+    const n = k => (phien[k] ? phien[k].size : 0);
+    const p = $("gcPheu"); p.textContent = "";
+    [["Xem trang", n("xem")], ["Xem cổng chạy", n("xem_demo")], ["Bắt đầu điền", n("bat_dau_dien")], ["Gửi giữ chỗ", n("gui")]].forEach(([t, v]) => { const c = el("div"); c.append(el("b", "", String(v)), el("small", "", t)); p.append(c); });
+    const ds = Object.values(gcDs).sort((a, b) => (b.tao_luc || 0) - (a.tao_luc || 0)), box = $("gcDs"); box.textContent = "";
+    const dem = {}; ds.forEach(d => { dem[d.thai_do] = (dem[d.thai_do] || 0) + 1; });
+    box.append(el("p", "hint", ds.length + " người giữ chỗ · " + Object.keys(GC.thai_do).map(k => GC.thai_do[k] + ": " + (dem[k] || 0)).join(" · ")));
+    ds.slice(0, 100).forEach(d => {
+      const b = el("div", "don");
+      b.append(el("b", "", d.ten + " · " + (d.sdt || "") + " · " + d.tinh));
+      b.append(el("p", "hint", [GC.loai_cong[d.loai_cong], "muốn chạy " + d.so_canh + " cánh", d.rong_canh ? "cánh " + d.rong_canh + " m" : "", GC.cot[d.cot], GC.dien[d.dien], GC.khi_nao[d.khi_nao]].filter(Boolean).join(" · ")));
+      b.append(el("p", "ck", GC.thai_do[d.thai_do] + (d.gia_chap_nhan ? " · thấy hợp lý: " + tien(d.gia_chap_nhan) : "") + " · " + ngayGio(d.tao_luc) + (d.nguon ? " · nguồn " + d.nguon : "")));
+      if (d.ghi_chu) b.append(el("p", "hint", "Ghi chú: " + d.ghi_chu));
+      box.append(b);
+    });
   }
   function veNs() {
     if ($("vNs").hidden) return;
