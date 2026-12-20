@@ -147,7 +147,6 @@ textarea.inp{min-height:70px}
     <select class="inp" id="fKhi"><option value="">— Chọn —</option><option value="ngay">Cần ngay</option><option value="truoc_tet">Trước Tết</option><option value="sau_tet">Sau Tết</option><option value="tim_hieu">Chưa biết, đang tìm hiểu</option></select>
     <label for="fThai">Với giá 2.490.000 đ, anh/chị sẽ</label>
     <select class="inp" id="fThai"><option value="">— Chọn —</option><option value="mua_ngay">Mua ngay khi có hàng</option><option value="can_nhac">Cân nhắc thêm</option><option value="tim_hieu">Chỉ tìm hiểu</option></select>
-    <label for="fGia">Giá anh/chị thấy hợp lý (không bắt buộc)</label><input class="inp" id="fGia" inputmode="numeric" maxlength="12" placeholder="Vd 2.000.000">
     <label for="fGc">Ghi chú (không bắt buộc)</label><input class="inp" id="fGc" maxlength="300" placeholder="Vd cổng sắt, cánh nặng">
     <label class="ck" style="color:var(--ink)"><input type="checkbox" id="fDongY"> Tôi đồng ý cho lưu họ tên và số điện thoại này để được gọi lại khi có hàng. Tôi có thể yêu cầu xoá bất cứ lúc nào qua số 0385 308 262.</label>
     <p class="hint bat" id="fLoi" aria-live="polite"></p>
@@ -223,7 +222,6 @@ textarea.inp{min-height:70px}
 
   // ---------- Form ----------
   ["fTen", "fSdt", "fTinh"].forEach(id => $(id).addEventListener("focus", () => ghiSuKien("bat_dau_dien"), { once: true }));
-  const so = v => Number(String(v || "").replace(/[^0-9]/g, "")) || 0;
   const chuanSdt = v => { let d = String(v || "").replace(/[^0-9+]/g, ""); if (d.startsWith("+84")) d = "0" + d.slice(3); else if (d.startsWith("84") && d.length === 11) d = "0" + d.slice(2); return /^0[35789][0-9]{8}$/.test(d) ? d : null; };
   const loi = t => { $("fLoi").textContent = t || ""; };
   $("fGui").onclick = async () => {
@@ -239,7 +237,6 @@ textarea.inp{min-height:70px}
     if ($("fCot").value) d.cot = $("fCot").value;
     if ($("fDien").value) d.dien = $("fDien").value;
     if ($("fKhi").value) d.khi_nao = $("fKhi").value;
-    const gia = so($("fGia").value); if (gia > 0 && gia <= 20000000) d.gia_chap_nhan = gia;
     const gc = $("fGc").value.trim(); if (gc) d.ghi_chu = gc.slice(0, 300);
     if (NGUON) d.nguon = NGUON;
     $("fGui").disabled = true; $("fGui").textContent = "Đang gửi...";
