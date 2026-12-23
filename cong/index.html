@@ -67,6 +67,9 @@ body.live .demo-only{display:none!important}
 .ctl button svg{width:26px;height:26px}
 .ctl #bOpen,.ctl #bClose{background:var(--gold);color:#0a1224;border-color:var(--gold)}
 .ctl #bStop{background:#2a3657}
+.ctl.hai{grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ctl.hai button{min-height:64px}
+.ctl #bOpen1{background:transparent;color:var(--gold);border:2px solid var(--gold)}
 .sim{margin-top:22px}
 .sim p{margin:0 0 8px;font-size:13px;color:var(--mute)}
 .sim div{display:flex;flex-wrap:wrap;gap:8px}
@@ -90,6 +93,7 @@ form.add button{grid-column:1/-1}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
 .seg button{min-height:40px;padding:6px 12px;border:0;background:transparent;font-size:14px}
 .so-canh{margin:10px 0 0}
+.row.co-canh{flex-wrap:wrap}.row .the-canh{flex:1 0 100%}.the-canh button{flex:1;min-height:44px;border-radius:0}
 .seg button.on{background:var(--gold);color:#0a1224;font-weight:600}
 .sw{flex:none;width:52px;height:30px;border-radius:99px;border:0;background:#33405e;position:relative}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#eef1f7;transition:left .2s}
@@ -216,8 +220,9 @@ nav button.on{color:var(--gold)}
   <p class="hint live-only">Vị trí cánh là ước tính theo thời gian chạy, chưa có cảm biến vị trí.</p>
   <p class="auto" id="auto"></p>
   <div class="alert" id="alert"></div>
-  <div class="ctl">
-    <button id="bOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>Mở</button>
+  <div class="ctl" id="ctl">
+    <button id="bOpen1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19V5M5 19h14M5 19L15 9M9 8h6v6"/></svg>Mở 1 cánh</button>
+    <button id="bOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg><span id="bOpenT">Mở</span></button>
     <button id="bStop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>Dừng</button>
     <button id="bClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>Đóng</button>
   </div>
@@ -338,7 +343,7 @@ const C=window.CONG={live:false,send:null};
 let SPEED=1/8;
 // Giong firmware: 10% hanh trinh cuoi (ca khi mo lan khi dong) chay cham, con khoang 40% toc do
 const kv=(p,d)=>(d>0?1-p:p)<.1?.4:1;
-let pos=0,posB=0,hai=false,tChay=0,TRE=2,dir=0,amp=0,online=true,lampOn=true,limit=4.0,rev=false,timer=null,learning=false,autoSec=0,cd=null,lastMin=now();
+let pos=0,posB=0,hai=false,chiA=false,tChay=0,TRE=2,dir=0,amp=0,online=true,lampOn=true,limit=4.0,rev=false,timer=null,learning=false,autoSec=0,cd=null,lastMin=now();
 const sched=[{t:'06:30',a:'Mở cổng',d:'Thứ 2 – Thứ 6',on:true},{t:'22:00',a:'Đóng cổng',d:'Hằng ngày',on:true}];
 const packs=[
  {n:'Cánh thứ 2',p:'Lắp thêm 1 xilanh cho cánh đang chốt cố định. Bo mạch đã chừa sẵn kênh 2, không cần đổi bo.'},
@@ -378,7 +383,7 @@ function draw(){
   }
   const pTb=hai?(pos+posB)/2:pos,mo=hai?Math.min(pos,posB):pos,dong=hai?Math.max(pos,posB):pos;
   $('prog').style.width=(pTb*100).toFixed(0)+'%';
-  $('st').textContent=dir>0?'Đang mở':dir<0?'Đang đóng':mo>=1?'Đã mở':dong<=0?'Đã đóng':'Đã dừng giữa chừng';
+  $('st').textContent=dir>0?'Đang mở':dir<0?'Đang đóng':mo>=1?'Đã mở':hai&&pos>=1&&posB<=0?'Đã mở 1 cánh':dong<=0?'Đã đóng':'Đã dừng giữa chừng';
   $('amp').textContent='Dòng '+amp.toFixed(1)+' A';
   $('lamp').className='lamp'+(dir&&lampOn?' on':'');
 }
@@ -386,7 +391,7 @@ let last=0;
 function tick(t){
   const dt=last?Math.min((t-last)/1000,.1):0;last=t;
   if(dir&&hai&&!learning){
-    if(buoc2(dt)){const d=dir;dir=0;amp=0;C.luuViTri();addLog(d>0?'Mở xong 2 cánh':'Đóng xong 2 cánh','Bo mạch · công tắc hành trình');if(d>0&&autoSec&&!C.live)cd=autoSec}
+    if(buoc2(dt)){const d=dir;dir=0;amp=0;C.luuViTri();addLog(d>0?(chiA?'Mở xong 1 cánh':'Mở xong 2 cánh'):(chiA?'Đóng xong 1 cánh':'Đóng xong 2 cánh'),'Bo mạch · công tắc hành trình');if(d>0&&autoSec&&!C.live)cd=autoSec}
   }
   else if(dir){
     pos+=dir*SPEED*kv(pos,dir)*dt;amp=C.live?0:2+Math.random()*.4;if(hai)posB=pos;
@@ -403,20 +408,26 @@ function buoc2(dt){
   tChay+=dt;const v=SPEED*dt;amp=C.live?0:2+Math.random()*.4;
   if(dir>0){
     pos=Math.min(1,pos+v*kv(pos,1));
-    if(tChay>=TRE&&(pos>=.3||pos>=1))posB=Math.min(1,posB+v*kv(posB,1));
+    if(!chiA&&(pos>=1||(tChay>=TRE&&pos>=.3)))posB=Math.min(1,posB+v*kv(posB,1));
   }else{
     posB=Math.max(0,posB-v*kv(posB,-1));
-    if(tChay>=TRE){const toi=posB>0?.12:0;if(pos>toi)pos=Math.max(toi,pos-v*kv(pos,-1))}
+    if(tChay>=TRE||chiA){const toi=posB>0?.12:0;if(pos>toi)pos=Math.max(toi,pos-v*kv(pos,-1))}
   }
-  return dir>0?(pos>=1&&posB>=1):(pos<=0&&posB<=0);
+  return dir>0?(pos>=1&&(chiA||posB>=1)):(pos<=0&&posB<=0);
 }
 const daDau=d=>hai?(d>0?pos>=1&&posB>=1:pos<=0&&posB<=0):(d>0?pos>=1:pos<=0);
-function go(d,who){if(daDau(d))return;clearTimeout(timer);cd=null;dir=d;tChay=0;addLog(d>0?'Mở cổng':'Đóng cổng',who)}
+// mot = chi mo canh A (xe may). Luc dong: chi canh A dang mo thi canh B dung yen
+function datChiA(d,mot){chiA=hai&&(d>0?!!mot:posB<=0)}
+function go(d,who,mot){if(mot?pos>=1:daDau(d))return;datChiA(d,mot);clearTimeout(timer);cd=null;dir=d;tChay=0;addLog(d>0?(mot?'Mở 1 cánh':'Mở cổng'):'Đóng cổng',who)}
+// Nut "Mo 1 canh": ban demo co 2 canh thi hien; cong that thi chi hien khi mach bao co chuc nang nay
+function veNut(){const co=hai&&(!C.live||C.coMo1);$('bOpen1').hidden=!co;$('ctl').classList.toggle('hai',co);$('bOpenT').textContent=co?'Mở 2 cánh':'Mở'}
+C.veNut=veNut;
 function datSoCanh(n,luu){
   hai=n===2;$('gB').style.display=hai?'':'none';$('gFix').style.display=hai?'none':'';
   [...$('soCanh').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===n));
-  $('soCanhT').textContent=hai?'Mở cánh A trước, cánh B có nẹp mở sau; đóng ngược lại':'Cánh trái chốt cố định';
+  $('soCanhT').textContent=hai?'Cánh có nẹp mở sau, đóng trước':'Cánh trái chốt cố định';
   if(hai&&!dir)posB=pos;
+  veNut();
   if(luu)try{localStorage.setItem('aln_cong_socanh',String(n))}catch(e){}
   draw();
 }
@@ -431,6 +442,7 @@ $('autoSeg').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;auto
 $('packs').onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;liked.has(+k)?liked.delete(+k):liked.add(+k);renderPacks()};
 
 $('bOpen').onclick=()=>C.live?C.send('mo'):go(1);
+$('bOpen1').onclick=()=>C.live?C.send('mo1'):go(1,undefined,true);
 $('bClose').onclick=()=>C.live?C.send('dong'):go(-1);
 $('bStop').onclick=()=>C.live?C.send('dung'):stop();
 
@@ -475,7 +487,7 @@ $('learn').onclick=()=>{if(dir||C.live)return;learning=true;$('learn').disabled=
 C.alert=alertMsg;
 C.enterLive=email=>{
   C.live=true;SPEED=1/20;dir=0;cd=null;amp=0;learning=false;
-  document.body.classList.add('live');
+  document.body.classList.add('live');veNut();
   $('modeTxt').textContent='Đang điều khiển cổng thật.';
   $('acct').textContent=email;
   members.length=0;log.length=0;renderMembers();renderLog();
@@ -487,14 +499,14 @@ C.docViTri=()=>{try{const v=JSON.parse(localStorage.getItem('aln_cong_vt_'+C.dev
 C.setPos=(p,d,pB)=>{pos=Math.max(0,Math.min(1,p));posB=Math.max(0,Math.min(1,pB===undefined?p:pB));dir=d||0;tChay=TRE;if(!dir)C.luuViTri()};
 C.motion=a=>{
   if(a==='dung'){dir=0;C.luuViTri();return}
-  const d=a==='mo'?1:-1;
-  if(daDau(d)){dir=0;alertMsg(d>0?'Cổng đã mở sẵn.':'Cổng đã đóng sẵn.',true);return}
-  dir=d;tChay=0;
+  const mot=a==='mo1',d=a==='mo'||mot?1:-1;
+  if(mot?pos>=1:daDau(d)){dir=0;alertMsg(d>0?'Cổng đã mở sẵn.':'Cổng đã đóng sẵn.',true);return}
+  datChiA(d,mot);dir=d;tChay=0;
 };
 C.setOnline=(ok,txt)=>{$('net').classList.toggle('off',!ok);$('netT').textContent=txt};
 C.setLog=items=>{log.length=0;items.forEach(x=>log.push(x));renderLog()};
 C.setMembers=emails=>{members.length=0;emails.forEach(e=>members.push({n:e,r:'Được mở, đóng cổng'}));renderMembers()};
-C.setButtons=on=>{['bOpen','bStop','bClose'].forEach(id=>$(id).disabled=!on)};
+C.setButtons=on=>{['bOpen','bOpen1','bStop','bClose'].forEach(id=>$(id).disabled=!on)};
 
 renderMembers();renderRemotes();renderLog();renderSched();renderPacks();
 try{datSoCanh(localStorage.getItem('aln_cong_socanh')==='2'?2:1,false)}catch(e){datSoCanh(1,false)}
@@ -528,7 +540,7 @@ draw();requestAnimationFrame(tick);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    const TEN = { mo: "Mở cổng", dong: "Đóng cổng", dung: "Dừng cổng" };
+    const TEN = { mo: "Mở cổng", mo1: "Mở 1 cánh", dong: "Đóng cổng", dung: "Dừng cổng" };
     const $ = id => document.getElementById(id);
     let DEVICE = THIET_BI_CU;
     const P = nhanh => ref(db, `devices/${DEVICE}/${nhanh}`);
@@ -629,8 +641,9 @@ draw();requestAnimationFrame(tick);
       let p = nho ? nho.p : 0;
       const pB = nho && typeof nho.pB === "number" ? nho.pB : p;
       const cmd = state.lastCmd, ts = state.lastExec;
-      if (ts && (!nho || ts > nho.t) && (cmd === "mo" || cmd === "dong")) {
+      if (ts && (!nho || ts > nho.t) && (cmd === "mo" || cmd === "mo1" || cmd === "dong")) {
         const daQua = (Date.now() + offset - ts) / 20000;
+        if (cmd === "mo1") { C.setPos(Math.min(1, Math.max(0, daQua)), 0, pB); return; }   // vi tri that se cap nhat khi mach bao ve
         if (cmd === "mo") { const p2 = Math.min(1, Math.max(0, daQua)); C.setPos(p2, p2 < 1 ? 1 : 0); return; }
         const p2 = Math.max(0, Math.min(1, 1 - daQua)); C.setPos(p2, p2 > 0 ? -1 : 0); return;
       }
@@ -639,6 +652,8 @@ draw();requestAnimationFrame(tick);
     // Chế độ tự chạy motor (firmware 0.5): mạch báo vị trí thật -> dùng số đó khi cổng đứng yên
     function dongBoViTriThat() {
       const dc = state && state.dc;
+      const co = !!(dc && dc.cheDo === "motor" && dc.mo1 === true && dc.soCanh === 2);
+      if (co !== C.coMo1) { C.coMo1 = co; C.veNut(); veTuMo(); }
       if (!dc || dc.cheDo !== "motor" || !Array.isArray(dc.canh) || !dc.canh.length) return;
       const ps = dc.canh.map(c => c && typeof c.p === "number" ? c.p : -1).filter(p => p >= 0);
       if (ps.length !== dc.canh.length) return;
@@ -734,7 +749,22 @@ draw();requestAnimationFrame(tick);
       macs.forEach(m => {
         const t = dsThe[m] || {};
         const nut = laChu ? { chu: "Xóa", bam: () => xoaThe(m, t.ten) } : null;
-        box.append(dong("B", t.ten || "Thẻ", "Thẻ " + m.toUpperCase(), nut));
+        const r = dong("B", t.ten || "Thẻ", "Thẻ " + m.toUpperCase(), nut);
+        if (C.coMo1) {   // cổng 2 cánh: thẻ xe máy mở 1 cánh, thẻ ô tô mở cả 2
+          const canh = t.canh === 1 ? 1 : 2, seg = document.createElement("div");
+          seg.className = "seg the-canh"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Khi về mở mấy cánh");
+          [[1, "Mở 1 cánh"], [2, "Mở 2 cánh"]].forEach(([v, chu]) => {
+            const b = document.createElement("button"); b.type = "button"; b.textContent = chu;
+            b.classList.toggle("on", v === canh); b.disabled = !laChu; b.setAttribute("aria-pressed", v === canh);
+            b.onclick = async () => {
+              try { await set(P(`ble/${m}/canh`), v); C.alert((t.ten || "Thẻ") + ": khi về mở " + v + " cánh. Bo mạch nhận trong khoảng 30 giây.", true); }
+              catch (e) { C.alert("Lưu thất bại: " + (e.code || e.message)); }
+            };
+            seg.append(b);
+          });
+          r.classList.add("co-canh"); r.append(seg);
+        }
+        box.append(r);
       });
       if (!macs.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa ghép thẻ nào."; box.append(p); }
       const toiDaThe = gioiHan("soThe"), dayThe = macs.length >= toiDaThe || !choTrong(choThe, dsThe, toiDaThe);
