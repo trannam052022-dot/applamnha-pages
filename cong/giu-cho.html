@@ -178,7 +178,7 @@ textarea.inp{min-height:70px}
     <label>Chạy tự động</label>
     <div class="seg2" id="fSo"><button type="button" data-v="1" class="on">1 cánh</button><button type="button" data-v="2">2 cánh</button></div>
     <p class="hint bat" id="fLoi" aria-live="polite"></p>
-    <p class="hint dy">Bấm "Giữ chỗ" là anh/chị đồng ý cho lưu họ tên, số điện thoại để chúng tôi gọi lại khi có hàng. Muốn xoá thông tin: gọi hoặc nhắn Zalo 0385 308 262.</p>
+    <p class="hint dy">Bấm "Giữ chỗ" là anh/chị đồng ý cho lưu họ tên, số điện thoại, tỉnh và thông tin cổng đã chọn (kể cả khi trả lời MyMy) để chúng tôi gọi lại khi có hàng. Muốn xoá thông tin: gọi hoặc nhắn Zalo 0385 308 262.</p>
     <button class="btn gold to" id="fGui" type="button">Giữ chỗ</button>
   </div>
 
@@ -190,6 +190,7 @@ textarea.inp{min-height:70px}
 </div>
 <div class="dinh" id="dinh"><button class="btn gold to" id="dinhNut" type="button">Giữ chỗ giá 2.890.000 đ</button></div>
 
+<script src="mymy-cong.js?v=1" defer></script>
 <script type="module">
   const firebaseConfig = {
     apiKey: "AIzaSyDDb3tUpAX5_u--k2BIS75Gi5e87Tp4vwM",
@@ -317,6 +318,7 @@ textarea.inp{min-height:70px}
     if ($("xongCard").hidden) setTimeout(() => $("fTen").focus({ preventScroll: true }), 400);
     capNhatDinh();
   }
+  window.CONG_GIU_CHO = { mo: moForm, datSoCanh }; // cho cong/mymy-cong.js
   $("moForm").onclick = moForm; $("dinhNut").onclick = moForm;
   // thanh nút dưới đáy: hiện khi nút trong trang đã khuất và form chưa hiện trên màn hình
   function capNhatDinh() {
@@ -337,6 +339,7 @@ textarea.inp{min-height:70px}
     loi("");
     const d = { ten, sdt, tinh, so_canh: soCanh, dong_y: true, phien: PHIEN };
     if (NGUON) d.nguon = NGUON;
+    const gc = window.CONG_MYMY ? window.CONG_MYMY.ghiChu() : ""; if (gc) d.ghi_chu = gc;
     $("fGui").disabled = true; $("fGui").textContent = "Đang gửi...";
     try {
       await san; d.tao_luc = fb.serverTimestamp();
