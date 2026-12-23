@@ -494,6 +494,7 @@ C.enterLive=email=>{
 };
 C.exitLive=()=>{location.reload()};
 // Vị trí cổng thật: nhớ trên máy theo từng thiết bị (bộ relay không báo vị trí, đây là ước tính)
+C.soCanh=()=>hai?2:1;C.viTri=()=>({p:pos,pB:posB});
 C.luuViTri=()=>{if(!C.live||!C.dev)return;try{localStorage.setItem('aln_cong_vt_'+C.dev,JSON.stringify({p:pos,pB:posB,t:Date.now()}))}catch(e){}};
 C.docViTri=()=>{try{const v=JSON.parse(localStorage.getItem('aln_cong_vt_'+C.dev)||'null');return v&&typeof v.p==='number'?v:null}catch(e){return null}};
 C.setPos=(p,d,pB)=>{pos=Math.max(0,Math.min(1,p));posB=Math.max(0,Math.min(1,pB===undefined?p:pB));dir=d||0;tChay=TRE;if(!dir)C.luuViTri()};
@@ -655,11 +656,17 @@ draw();requestAnimationFrame(tick);
       const co = !!(dc && dc.cheDo === "motor" && dc.mo1 === true && dc.soCanh === 2);
       if (co !== C.coMo1) { C.coMo1 = co; C.veNut(); veTuMo(); }
       if (!dc || dc.cheDo !== "motor" || !Array.isArray(dc.canh) || !dc.canh.length) return;
-      const ps = dc.canh.map(c => c && typeof c.p === "number" ? c.p : -1).filter(p => p >= 0);
-      if (ps.length !== dc.canh.length) return;
-      if (dc.canh.some(c => c.tt === "chay" || c.tt === "lui")) return;
-      C.datSoCanh(ps.length === 2 ? 2 : 1, true);
-      C.setPos(ps[0] / 100, 0, (ps.length === 2 ? ps[1] : ps[0]) / 100);
+      const chay = dc.canh.some(c => c && (c.tt === "chay" || c.tt === "lui"));
+      const so = dc.soCanh === 2 ? 2 : 1, vuaDoi = so !== C.soCanh();
+      const cu = C.viTri();
+      // Số cánh lấy theo mạch ngay, không đợi biết vị trí (mạch vừa khởi động thì chưa biết vị trí cánh nào)
+      if (vuaDoi) C.datSoCanh(so, true);
+      if (chay) return;
+      const p = i => { const c = dc.canh[i]; return c && typeof c.p === "number" && c.p >= 0 ? c.p / 100 : null; };
+      const pA = p(0) === null ? cu.p : p(0);
+      const pB = so === 1 ? pA : p(1) === null ? (vuaDoi ? 0 : cu.pB) : p(1);   // chưa biết cánh B: giữ hình cũ
+      if (p(0) === null && (so === 1 || p(1) === null) && !vuaDoi) return;
+      C.setPos(pA, 0, pB);
     }
 
     function capNhatOnline() {
