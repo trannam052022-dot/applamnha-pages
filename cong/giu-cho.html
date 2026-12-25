@@ -155,18 +155,19 @@ textarea.inp{min-height:70px}
       <button class="btn gold" id="demoChay" type="button" style="margin-top:0">▶ Xem lại</button>
     </div>
     <p class="tt" id="demoTT" aria-live="polite">Xe đang về</p>
-    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Chấm xanh trên xe là móc khoá; vạch đỏ là tia hồng ngoại.</p>
+    <p class="hint">Hình minh hoạ, nhìn từ trên xuống. Chấm xanh trên xe là móc khoá; vạch đỏ là tia của mắt hồng ngoại (món chọn thêm).</p>
     <ul class="tn">
-      <li>Tự mở, tự đóng: có mắt hồng ngoại, xe và người qua hết mới đóng</li>
+      <li>Tự mở khi về; gần đóng thì chạy chậm, đóng nhẹ</li>
       <li>Mở bằng điện thoại, remote, nút bấm; cả nhà dùng chung</li>
       <li>Gặp vật cản thì dừng, lùi lại</li>
       <li>Tự lắp, không hàn; cúp điện rút chốt mở tay</li>
+      <li><b>Chọn thêm, tính tiền riêng:</b> mắt hồng ngoại — còn người, xe giữa cổng thì cổng không đóng. Nên có khi nhà có trẻ nhỏ hoặc muốn cổng tự đóng</li>
     </ul>
     <div class="gia-hang">
       <div><small id="nhanBan">Giá bán bộ 1 cánh</small><span class="gb" id="giaBan">3.990.000 đ</span></div>
       <div><small>Giá giữ chỗ</small><b id="giaGiu">2.890.000 đ</b></div>
     </div>
-    <p class="hint">Giá <b>đã gồm thuế</b>, chưa gồm phí vận chuyển (người nhận trả khi nhận hàng). <b>Chưa thu tiền</b> — có hàng chúng tôi gọi theo thứ tự giữ chỗ. Bấm "1 cánh / 2 cánh" ở trên để xem giá từng bộ.</p>
+    <p class="hint">Giá <b>đã gồm thuế</b>, chưa gồm mắt hồng ngoại và phí vận chuyển (người nhận trả khi nhận hàng). <b>Chưa thu tiền</b> — có hàng chúng tôi gọi theo thứ tự giữ chỗ. Bấm "1 cánh / 2 cánh" ở trên để xem giá từng bộ.</p>
     <button class="btn gold to" id="moForm" type="button">Giữ chỗ giá 2.890.000 đ</button>
   </div>
 
@@ -190,7 +191,7 @@ textarea.inp{min-height:70px}
 </div>
 <div class="dinh" id="dinh"><button class="btn gold to" id="dinhNut" type="button">Giữ chỗ giá 2.890.000 đ</button></div>
 
-<script src="mymy-cong.js?v=1" defer></script>
+<script src="mymy-cong.js?v=2" defer></script>
 <script type="module">
   const firebaseConfig = {
     apiKey: "AIzaSyDDb3tUpAX5_u--k2BIS75Gi5e87Tp4vwM",
@@ -278,7 +279,7 @@ textarea.inp{min-height:70px}
     } else if (demo.buoc === "bam") {
       if (t - demo.t0 > 1800) { demo.dich = 0; demo.buoc = "dong"; }
     } else if (demo.buoc === "dong") {
-      tt(xong ? "Đã đóng. Còn người, xe giữa cổng thì cổng không đóng." : "Tự đóng, gần đóng thì chạy chậm, đóng nhẹ");
+      tt(xong ? "Đã đóng. Có mắt hồng ngoại thì còn người, xe giữa cổng là cổng không đóng." : "Tự đóng, gần đóng thì chạy chậm, đóng nhẹ");
       if (xong) { demo.buoc = "xong"; $("demoChay").disabled = false; demoVe(); return; }
     }
     demoVe(); requestAnimationFrame(demoBuoc);

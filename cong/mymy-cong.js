@@ -22,8 +22,10 @@
       dap: "Dạ không. Giữ chỗ hiện chưa thu tiền. Có hàng bên em gọi lại, lúc đó anh/chị mới quyết định mua hay không." },
     { ma: "cup_dien", nhan: "Cúp điện thì sao?", tu: ["cup dien", "mat dien", "het dien"], dap: "Cúp điện thì rút chốt ở đầu xilanh là mở cổng bằng tay như bình thường ạ." },
     { ma: "wifi", nhan: "Mất WiFi thì sao?", tu: ["wifi", "wi fi", "mang", "internet", "4g"], dap: "Mất WiFi thì nút bấm ở cổng và remote vẫn dùng được. Muốn mở bằng điện thoại thì chỗ cổng cần có WiFi." },
-    { ma: "an_toan", nhan: "An toàn cho trẻ nhỏ?", tu: ["an toan", "tre", "em be", "con nit", "kep", "vat can", "nguy hiem", "hong ngoai", "cho meo"],
-      dap: "Cổng gần đóng thì chạy chậm. Gặp vật cản thì dừng và lùi lại. Có mắt hồng ngoại: còn người hoặc xe giữa cổng thì không đóng. Bộ này đang chạy thử, đạt mới giao. Khi cổng chạy vẫn nên trông trẻ nhỏ ạ." },
+    { ma: "hong_ngoai", nhan: "Có mắt hồng ngoại không?", tu: ["hong ngoai", "tu dong lai", "cam bien", "mat than"],
+      dap: "Mắt hồng ngoại là món chọn thêm, giá bộ chưa gồm. Có mắt này thì còn người hoặc xe giữa cổng là cổng không đóng. Nhà có trẻ nhỏ hoặc muốn cổng tự đóng thì nên lắp. Giá món này bên em báo khi gọi lại. Anh/chị đã giữ chỗ từ trước, lúc trang ghi có sẵn mắt hồng ngoại, thì bên em vẫn kèm theo bộ ạ." },
+    { ma: "an_toan", nhan: "An toàn cho trẻ nhỏ?", tu: ["an toan", "tre", "em be", "con nit", "kep", "vat can", "nguy hiem", "cho meo"],
+      dap: "Cổng gần đóng thì chạy chậm. Gặp vật cản thì dừng và lùi lại. Nhà có trẻ nhỏ nên chọn thêm mắt hồng ngoại: còn người hoặc xe giữa cổng thì không đóng (giá bộ chưa gồm món này). Bộ này đang chạy thử, đạt mới giao. Khi cổng chạy vẫn nên trông trẻ nhỏ ạ." },
     { ma: "tu_lap", nhan: "Tự lắp được không?", tu: ["tu lap", "cach lap", "lap dat", "lap duoc", "lap sao", "kho lap", "khoan", "han"],
       dap: "Được ạ: khoan, bắt bản mã vào cột, bắt ốc, không cần hàn. Sau đó quét mã QR trên hộp để cài bằng điện thoại. Hướng dẫn lắp có hình bên em đang làm." },
     { ma: "tu_mo", nhan: "Về tới là tự mở?", tu: ["tu mo", "moc khoa", "bluetooth", "ve toi", "khong can bam"],
@@ -34,7 +36,7 @@
       dap: "Bộ cơ bản dùng cho chủ nhà, 4 số điện thoại người nhà và 4 móc khoá Bluetooth. Chủ nhà tự thêm, xoá số trên điện thoại." },
     { ma: "camera", nhan: "Camera, chuông cửa", tu: ["camera", "chuong"], dap: "Bộ này không có camera, và hiện chưa nối được với chuông cửa có hình ạ." },
     { ma: "gia", nhan: "Giá bao nhiêu?", tu: ["gia", "bao nhieu", "tien", "nhieu tien", "phi", "ship", "van chuyen"],
-      dap: "Giá giữ chỗ: bộ 1 cánh 2.890.000 đ (giá bán 3.990.000 đ), bộ 2 cánh 4.490.000 đ (giá bán 5.990.000 đ). Đã gồm thuế, chưa gồm phí vận chuyển. Giữ chỗ chưa thu tiền ạ." },
+      dap: "Giá giữ chỗ: bộ 1 cánh 2.890.000 đ (giá bán 3.990.000 đ), bộ 2 cánh 4.490.000 đ (giá bán 5.990.000 đ). Đã gồm thuế, chưa gồm mắt hồng ngoại (món chọn thêm) và phí vận chuyển. Giữ chỗ chưa thu tiền ạ." },
     { ma: "lap_khong", nhan: "Cổng nhà tôi lắp được không?", tu: ["cong lua", "cong truot", "cong keo", "cong cuon", "cua cuon", "cong xep", "cong nha", "cot", "tru", "canh"], xem: true }
   ];
   var CAU_HOI = [
@@ -97,7 +99,7 @@
   function nutGiu() { return { nhan: "Giữ chỗ, chưa thu tiền", chinh: true, lam: function () { ga("giu_cho"); dong(); goc.CONG_GIU_CHO && goc.CONG_GIU_CHO.mo(); } }; }
   function nutXem() { return { nhan: "Cổng nhà tôi lắp được không?", lam: batDauHoi }; }
   function nutHoi(ma) { var h = HOI_DAP.filter(function (x) { return x.ma === ma; })[0]; return { nhan: h.nhan, lam: function () { noi(h.nhan, true); dap(h); } }; }
-  function menu() { nuts([nutXem(), nutHoi("gia"), nutHoi("tu_lap"), nutHoi("an_toan"), nutHoi("khi_nao"), nutHoi("cup_dien"), nutHoi("nguoi")]); }
+  function menu() { nuts([nutXem(), nutHoi("gia"), nutHoi("tu_lap"), nutHoi("an_toan"), nutHoi("hong_ngoai"), nutHoi("khi_nao"), nutHoi("cup_dien"), nutHoi("nguoi")]); }
   function nutThem() { return { nhan: "Câu hỏi khác", lam: menu }; }
   function dap(h) {
     ga("hoi_" + h.ma);
