@@ -178,6 +178,22 @@ nav button.on{color:var(--gold)}
       </div>
       <button class="btn" id="xgIn" style="margin-top:8px">In nhãn</button>
     </div>
+    <h2 class="sec">Phát hành chương trình mới (bo Rev.06)</h2>
+    <p class="hint" id="phHien">Đang xem bản hiện có...</p>
+    <p class="hint"><b>Bước 1.</b> Chọn file <b>ALN_Cong_Rev06.bin</b> (không phải file có chữ "daydu").</p>
+    <input class="inp" id="phFile" type="file" accept=".bin">
+    <p class="hint" id="phKiem"></p>
+    <div id="phB2" hidden>
+      <p class="hint"><b>Bước 2.</b> Ghi cho khách biết bản này đổi gì, rồi phát thử cho bộ của mình trước.</p>
+      <input class="inp" id="phGhi" maxlength="300" placeholder="Vd: Cổng dừng nhanh hơn khi gặp vật cản">
+      <input class="inp" id="phBo" maxlength="32" placeholder="Mã bộ thử, in trên nhãn" style="margin-top:8px">
+      <button class="btn gold" id="phLen" style="margin-top:8px">Đưa lên và phát thử</button>
+      <div class="bar" id="phThanh" hidden style="margin-top:8px"><div id="phPt"></div></div>
+    </div>
+    <div id="phB3" hidden>
+      <p class="hint"><b>Bước 3.</b> <span id="phThuT"></span></p>
+      <button class="btn" id="phMoi">Phát cho mọi khách</button>
+    </div>
   </div>
 </section>
 <main>
@@ -313,9 +329,10 @@ nav button.on{color:var(--gold)}
   <h2 class="sec">Kết nối</h2>
   <div class="list">
     <div class="row"><div><b>Wifi ở cổng</b><small id="wifiT">Sóng trung bình, -68 dBm</small></div><div class="sig"><i class="on" style="height:6px"></i><i class="on" style="height:10px"></i><i class="on" style="height:14px"></i><i style="height:18px"></i></div></div>
-    <div class="row"><div><b>Phần mềm bo mạch</b><small id="fwT">Phiên bản 0.1</small></div><button id="fw" class="demo-only">Kiểm tra cập nhật</button></div>
+    <div class="row"><div><b>Phần mềm bo mạch</b><small id="fwT">Phiên bản 0.1</small></div><button id="fw" class="demo-only">Kiểm tra cập nhật</button><button id="cnNut" class="live-only" hidden>Cập nhật</button></div>
     <div class="row live-only"><div><b>Lần cuối bo mạch báo về</b><small id="seenT">Chưa có</small></div></div>
   </div>
+  <div class="list live-only" id="cnKhung" hidden style="margin-top:10px"><div class="row"><div><b id="cnTieuDe"></b><small id="cnMoTa"></small><div class="bar" id="cnThanh" hidden style="margin:8px 0 0"><div id="cnPt"></div></div></div></div></div>
   <div class="list live-only"><div class="row"><div><b>Tài khoản</b><small id="acct"></small></div><button id="btnLogout">Đăng xuất</button></div></div>
 </section>
 
@@ -689,6 +706,133 @@ draw();requestAnimationFrame(tick);
         document.querySelectorAll(".sig i").forEach((x, i) => x.classList.toggle("on", i < vach));
       }
       if (state.fw) $("fwT").textContent = "Phiên bản " + state.fw;
+      veCapNhat();
+    }
+
+    // ---------- Cập nhật phần mềm bo mạch từ xa ----------
+    // Mạch báo state.soBan (số bản đang chạy) và state.capnhat {so, tt, pt, lyDo}. Bản mới: ban_cap_nhat/<loại bo>/...
+    const LOI_CN = {
+      da_moi_nhat: "Bo mạch đã có bản này rồi.", mang_yeu: "WiFi ở cổng yếu nên chưa tải xong. Thử lại sau.",
+      file_hong: "File tải về không đúng nên không cài. Thử lại, vẫn lỗi thì gọi 0385 308 262.", sai_loai_bo: "Bản này không dành cho bo mạch của anh/chị nên không cài.",
+      khong_co_ban: "Không tìm thấy bản mới.", dang_thu_tai_cong: "Đang có người thử cổng tại chỗ. Thử lại sau vài phút.",
+      vua_cap_nhat: "Bo mạch vừa cập nhật, đang tự kiểm tra. Chờ vài phút.", quay_lai_ban_cu: "Bản mới chạy không ổn nên bo mạch đã tự quay lại bản cũ. Cổng vẫn dùng bình thường."
+    };
+    let boDangNghe = "", cnPhat = 0, cnThu = null, cnTin = {}, cnGuiLuc = 0, cnSo = 0;
+    function ngheBanMoi() {
+      const bo = state && state.dc && state.dc.bo;
+      if (typeof state.soBan !== "number" || !/^rev[0-9]{2}$/.test(String(bo)) || bo === boDangNghe) return;
+      boDangNghe = bo;
+      const B = n => ref(db, `ban_cap_nhat/${bo}/${n}`);
+      onValue(B("phat_hanh"), s => { cnPhat = s.val() || 0; veCapNhat(); }, () => {});
+      onValue(B("thu"), s => { cnThu = s.val(); veCapNhat(); }, () => {});
+    }
+    async function veCapNhat() {
+      if (!state) return;
+      ngheBanMoi();
+      if (!boDangNghe) return;
+      const so = Math.max(cnPhat, cnThu && cnThu.bo === DEVICE ? cnThu.so : 0), cn = state.capnhat || null;
+      const dangLam = !!cn && (cn.tt === "tai" || cn.tt === "cho_dong" || cn.tt === "cho_nhan");
+      if (so > state.soBan && !cnTin[so]) {
+        cnTin[so] = {};
+        try { cnTin[so] = (await get(ref(db, `ban_cap_nhat/${boDangNghe}/ban/${so}`))).val() || {}; } catch (e) { delete cnTin[so]; return; }
+      }
+      const coMoi = so > state.soBan, cho = cnGuiLuc && Date.now() - cnGuiLuc < 40000 && !(cn && cn.so === cnSo);
+      if (cn && cn.so === cnSo) cnGuiLuc = 0;
+      let td = "", mt = "", pt = null;
+      if (cn && cn.tt === "tai") { td = "Đang tải bản mới, " + (cn.pt || 0) + "%"; mt = "Khoảng vài phút. Cổng vẫn mở, đóng bình thường. Đừng rút điện."; pt = cn.pt || 0; }
+      else if (cn && cn.tt === "cho_dong") {
+        const biet = state.dc.canh.every(c => c && c.p >= 0);
+        td = "Đã tải xong, chờ cổng đóng kín"; mt = biet ? "Khi cổng đóng kín, bo mạch tự khởi động lại, mất khoảng nửa phút." : "Bo mạch chưa biết cánh đang ở đâu. Hãy đứng nhìn cổng và bấm Đóng một lần."; pt = 100;
+      }
+      else if (cn && cn.tt === "cho_nhan") { td = "Đang kiểm tra bản mới"; mt = "Đừng rút điện."; pt = 100; }
+      else if (cho) { td = "Đã gửi yêu cầu"; mt = "Chờ bo mạch trả lời..."; }
+      else if (cn && cn.tt === "xong") { td = "Đã cập nhật xong"; mt = "Lần mở đầu tiên cổng chạy chậm hơn để dò lại vị trí."; }
+      else if (cn && cn.tt === "loi") { td = "Chưa cập nhật được"; mt = LOI_CN[cn.lyDo] || "Bo mạch vẫn dùng bản cũ, cổng chạy bình thường."; }
+      else if (cnGuiLuc) { td = "Bo mạch chưa trả lời"; mt = "Kiểm tra góc trên có ghi Cổng trực tuyến, rồi bấm lại."; }
+      if (coMoi && !dangLam && !cho) {
+        const moi = "Có bản mới " + (cnTin[so].ten || "") + (cnThu && cnThu.so === so && so !== cnPhat ? " (phát thử)" : "");
+        mt = (td ? td + ". " + mt + " " : "") + (cnTin[so].ghi_chu || "") + (laChu ? "" : " Chỉ chủ nhà bấm cập nhật được."); td = moi;
+      }
+      $("cnKhung").hidden = !td; $("cnTieuDe").textContent = td; $("cnMoTa").textContent = mt;
+      $("cnThanh").hidden = pt === null; $("cnPt").style.width = (pt || 0) + "%";
+      $("cnNut").hidden = !(coMoi && laChu && !dangLam && !cho);
+      $("cnNut").onclick = async () => {
+        if (!confirm("Cập nhật bo mạch lên bản " + (cnTin[so].ten || so) + "?\n\nTải khoảng vài phút, cổng vẫn dùng bình thường. Khi cổng đóng kín, bo mạch khởi động lại khoảng nửa phút, lúc đó chưa bấm được. Đừng rút điện.")) return;
+        try {
+          cnSo = so; cnGuiLuc = Date.now();
+          const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 64);
+          await set(P("cmd"), { action: "capnhat", so, ts: serverTimestamp(), by: danhTinh(auth.currentUser), id });
+          veCapNhat(); setTimeout(veCapNhat, 41000);
+        } catch (e) { cnGuiLuc = 0; C.alert("Chưa gửi được: " + (e.code || e.message)); }
+      };
+    }
+
+    // ---------- Xưởng: phát hành chương trình mới ----------
+    const BO_PH = "rev06", MANH = 12288;
+    const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+    async function docFileBin(f) {
+      const b = new Uint8Array(await f.arrayBuffer());
+      if (b.length < 100000 || b.length > 3342336 || b[0] !== 0xE9) throw new Error("Đây không phải file chương trình của bo mạch.");
+      const cuoi = hex(b.slice(-32)), tinh = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", b.slice(0, -32))));
+      if (cuoi !== tinh) throw new Error(/daydu/i.test(f.name) ? "Đây là file nạp bằng dây. Chọn file ALN_Cong_Rev06.bin, không có chữ daydu." : "File bị hỏng hoặc thiếu. Tải lại file rồi chọn lại.");
+      let chu = ""; for (let i = 0; i < b.length; i += 32768) chu += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      const m = /ALN-CONG-BO:(rev[0-9]{2}):SO=([0-9]{1,6}):TEN=([0-9.]{3,8});/.exec(chu);
+      if (!m) throw new Error("File này không có phần cập nhật từ xa.");
+      if (m[1] !== BO_PH) throw new Error("File này dành cho bo " + m[1] + ", không phải Rev.06.");
+      return { b, sha: cuoi, so: +m[2], ten: m[3] };
+    }
+    function batPhatHanh() {
+      const B = n => ref(db, `ban_cap_nhat/${BO_PH}/${n}`);
+      let phat = 0, thu = null, tep = null;
+      const ve = () => {
+        $("phHien").textContent = (phat ? "Khách đang được phát bản số " + phat + "." : "Chưa phát bản nào cho khách.") + (thu ? " Đang phát thử bản số " + thu.so + " cho bộ " + thu.bo + "." : "");
+        $("phB3").hidden = !(thu && thu.so > phat);
+        if (thu) $("phThuT").textContent = "Mở app của bộ " + thu.bo + ", vào Cài đặt, bấm Cập nhật. Thử mở, đóng, thử vật cản với thùng giấy. Chạy tốt vài ngày rồi mới phát cho mọi khách.";
+      };
+      onValue(B("phat_hanh"), s => { phat = s.val() || 0; ve(); }, () => { $("phHien").textContent = "Chưa xem được: rules mới chưa Publish, hoặc tài khoản không phải quản trị."; });
+      onValue(B("thu"), s => { thu = s.val(); ve(); }, () => {});
+      $("phFile").onchange = async e => {
+        tep = null; $("phB2").hidden = true;
+        const f = e.target.files[0]; if (!f) return;
+        $("phKiem").textContent = "Đang kiểm file...";
+        try {
+          const t = await docFileBin(f);
+          if ((await get(B("ban/" + t.so))).exists()) throw new Error("Bản số " + t.so + " đã đưa lên rồi. Mỗi lần phát hành phải là số mới.");
+          if (t.so <= phat) throw new Error("Bản số " + t.so + " cũ hơn bản khách đang dùng.");
+          tep = t; $("phB2").hidden = false;
+          $("phKiem").textContent = "File đúng: bản " + t.ten + ", số " + t.so + ", " + (t.b.length / 1048576).toFixed(1).replace(".", ",") + " MB.";
+        } catch (err) { $("phKiem").textContent = err.message; }
+      };
+      $("phLen").onclick = async () => {
+        const ghi = $("phGhi").value.trim(), bo = $("phBo").value.trim().toLowerCase();
+        if (!tep) return;
+        if (ghi.length < 5) { C.alert("Ghi vài chữ cho khách biết bản này đổi gì."); return; }
+        if (!RE_DEV.test(bo)) { C.alert("Mã bộ thử chưa đúng."); return; }
+        $("phLen").disabled = $("phFile").disabled = true; $("phThanh").hidden = false;
+        try {
+          const n = Math.ceil(tep.b.length / MANH);
+          for (let i = 0; i < n; i += 8) {
+            const u = {};
+            for (let j = i; j < Math.min(n, i + 8); j++) u[j] = btoa(String.fromCharCode.apply(null, tep.b.subarray(j * MANH, (j + 1) * MANH)));
+            await update(B("du_lieu/" + tep.so), u);
+            $("phPt").style.width = Math.round(Math.min(n, i + 8) * 100 / n) + "%";
+          }
+          await set(B("ban/" + tep.so), { ten: tep.ten, co: tep.b.length, sha: tep.sha, manh: n, ghi_chu: ghi, luc: serverTimestamp() });
+          await set(B("thu"), { so: tep.so, bo });
+          C.alert("Đã đưa lên bản " + tep.ten + " và phát thử cho bộ " + bo + ".", true);
+          $("phB2").hidden = true; $("phKiem").textContent = ""; $("phFile").value = ""; tep = null;
+        } catch (e) { C.alert("Đưa lên thất bại: " + (e.code || e.message) + ". Bấm lại để làm tiếp."); }
+        $("phLen").disabled = $("phFile").disabled = false; $("phThanh").hidden = true;
+      };
+      $("phMoi").onclick = async () => {
+        if (!thu || !confirm("Phát bản số " + thu.so + " cho MỌI khách?\n\nChỉ bấm khi bản này đã chạy tốt trên cổng thật, đã thử vật cản.")) return;
+        const cu = phat;
+        try {
+          await set(B("phat_hanh"), thu.so);
+          C.alert("Đã phát cho mọi khách. Từng chủ nhà tự bấm Cập nhật trong app.", true);
+          if (cu) await remove(B("du_lieu/" + cu)).catch(() => {});   // bản cũ hết ai tải, dọn cho nhẹ
+        } catch (e) { C.alert("Phát thất bại: " + (e.code || e.message)); }
+      };
     }
 
     function veNguoiNha() {
@@ -911,6 +1055,7 @@ draw();requestAnimationFrame(tick);
       // Chỉ quản trị: thử ghi vào nhánh trống của chính mình sẽ không chứng minh được — dùng lỗi khi tạo để báo
       $("xgTrangThai").textContent = "Tài khoản: " + user.email + ". Mỗi lần bấm tạo 1 bộ mới (tài khoản thiết bị + mã kích hoạt).";
       $("xgKhung").hidden = false;
+      batPhatHanh();
       $("xgTao").onclick = async () => {
         $("xgTao").disabled = true;
         try {
@@ -966,7 +1111,7 @@ draw();requestAnimationFrame(tick);
       }, () => {});
 
       onValue(P("owner"), s => {
-        dsChu = s.val() || {}; laChu = dsChu[khoaCua(user)] === true; veNguoiNha(); veTuMo();
+        dsChu = s.val() || {}; laChu = dsChu[khoaCua(user)] === true; veNguoiNha(); veTuMo(); veCapNhat();
       }, () => {});
       onValue(P("allow"), s => { dsCho = s.val() || {}; veNguoiNha(); }, () => {});
       onValue(P("ten"), s => { dsTen = s.val() || {}; veNguoiNha(); veLichSu(); }, () => {});
