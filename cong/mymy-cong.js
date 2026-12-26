@@ -13,6 +13,13 @@
   var HOI_DAP = [
     { ma: "nguoi", nhan: "Gặp người thật", tu: ["gap nguoi", "nguoi that", "nhan vien", "so dien thoai", "goi cho", "hotline", "zalo", "lien he"],
       dap: "Dạ, anh/chị gọi hoặc nhắn Zalo " + SO + " để gặp người bên em ạ.", zalo: true },
+    // Anh Nam 26/12/2026: nhà 2 cánh thì tư vấn bộ có bo; loại cơ bản cho 2 cánh = 2 bộ 1 cánh = 5.780.000 đ
+    { ma: "hai_canh", nhan: "Nhà 2 cánh nên chọn bộ nào?", bo: "2", tu: ["co ban 2 canh", "co ban hai canh", "co ban cho 2 canh", "co ban cho hai canh", "2 canh co ban", "hai canh co ban", "2 bo co ban", "hai bo co ban", "2 canh nen", "hai canh nen", "chon bo nao", "mua bo nao", "lay bo nao"],
+      dap: "Nhà chạy cả 2 cánh thì em khuyên lấy bộ 2 cánh, giá giữ chỗ 5.990.000 đ: về tới là cổng tự mở, bấm được bằng điện thoại, gặp vật cản thì dừng và lùi lại. Dùng loại cơ bản cho cả 2 cánh là 5.780.000 đ, chỉ rẻ hơn 210.000 đ, mà chỉ bấm remote và không tự dừng khi vướng người, xe. Thẻ tự mở và điện thoại cần có WiFi ở cổng ạ." },
+    { ma: "co_ban", nhan: "Bộ cơ bản là gì?", bo: "cb", tiep: "hai_canh", tu: ["co ban", "gia re", "re nhat", "re hon", "loai re", "chi can remote", "khong co wifi", "khong can wifi"],
+      dap: "Bộ cơ bản chạy 1 cánh, bấm remote để mở, đóng: có hộp điều khiển remote, xilanh, bản mã, 1 remote, ốc vít và tờ hướng dẫn. Giá 2.890.000 đ, chỗ cổng không cần WiFi. Bộ này không tự mở khi về và không bấm bằng điện thoại, cũng không tự dừng khi vướng người, xe: lúc cổng chạy phải đứng nhìn. Nhà có trẻ nhỏ nên chọn bộ 1 cánh. Sau này muốn đủ chức năng thì đổi hộp điều khiển, tính tiền riêng ạ." },
+    { ma: "tron_bo", nhan: "Trong bộ có gì?", tu: ["trong bo", "bo gom", "gom gi", "gom nhung gi", "bao gom", "co nhung gi", "tron bo", "du bo", "phu kien", "xilanh", "xi lanh", "ban ma"],
+      dap: "Bộ 1 cánh và bộ 2 cánh có: hộp điều khiển thông minh (có sẵn bộ nguồn), xilanh điện và bộ bản mã thép (bộ 1 cánh mỗi thứ 1, bộ 2 cánh mỗi thứ 2), 1 remote, 2 thẻ tự mở, điều khiển trên điện thoại cho 2 số, ốc vít và tờ hướng dẫn có mã QR. Chưa gồm mắt hồng ngoại, nút bấm gắn ở cổng (chọn thêm) và phí vận chuyển. Chỗ cổng cần có sẵn ổ điện ạ." },
     { ma: "bao_hanh", nhan: "Bảo hành", tu: ["bao hanh", "doi tra", "tra hang", "hoan tien", "hu thi", "bi hu"], dap: CHUA_CHOT },
     { ma: "lap_ho", nhan: "Có lắp giúp không?", tu: ["lap gium", "lap giup", "lap ho", "tho lap", "cong lap", "lap tan noi", "lap dat tan", "den lap", "toi lap"],
       dap: "Bộ này làm để nhà mình tự lắp. Dịch vụ lắp tận nơi thì bên em chưa chốt, nên em chưa dám hứa ạ." },
@@ -21,22 +28,22 @@
     { ma: "coc", nhan: "Có phải trả tiền trước?", tu: ["coc", "tra truoc", "chuyen khoan", "thanh toan", "tra tien", "mat phi", "lua dao"],
       dap: "Dạ không. Giữ chỗ hiện chưa thu tiền. Có hàng bên em gọi lại, lúc đó anh/chị mới quyết định mua hay không." },
     { ma: "cup_dien", nhan: "Cúp điện thì sao?", tu: ["cup dien", "mat dien", "het dien"], dap: "Cúp điện thì rút chốt ở đầu xilanh là mở cổng bằng tay như bình thường ạ." },
-    { ma: "wifi", nhan: "Mất WiFi thì sao?", tu: ["wifi", "wi fi", "mang", "internet", "4g"], dap: "Mất WiFi thì nút bấm ở cổng và remote vẫn dùng được. Muốn mở bằng điện thoại thì chỗ cổng cần có WiFi." },
+    { ma: "wifi", nhan: "Mất WiFi thì sao?", tu: ["wifi", "wi fi", "mang", "internet", "4g"], dap: "Mất WiFi thì remote vẫn dùng được. Thẻ tự mở và mở bằng điện thoại thì chỗ cổng cần có WiFi." },
     { ma: "hong_ngoai", nhan: "Có mắt hồng ngoại không?", tu: ["hong ngoai", "tu dong lai", "cam bien", "mat than"],
       dap: "Mắt hồng ngoại là món chọn thêm, giá bộ chưa gồm. Có mắt này thì còn người hoặc xe giữa cổng là cổng không đóng. Nhà có trẻ nhỏ hoặc muốn cổng tự đóng thì nên lắp. Giá món này bên em báo khi gọi lại. Anh/chị đã giữ chỗ từ trước, lúc trang ghi có sẵn mắt hồng ngoại, thì bên em vẫn kèm theo bộ ạ." },
     { ma: "an_toan", nhan: "An toàn cho trẻ nhỏ?", tu: ["an toan", "tre", "em be", "con nit", "kep", "vat can", "nguy hiem", "cho meo"],
-      dap: "Cổng gần đóng thì chạy chậm. Gặp vật cản thì dừng và lùi lại. Nhà có trẻ nhỏ nên chọn thêm mắt hồng ngoại: còn người hoặc xe giữa cổng thì không đóng (giá bộ chưa gồm món này). Bộ này đang chạy thử, đạt mới giao. Khi cổng chạy vẫn nên trông trẻ nhỏ ạ." },
+      dap: "Cổng gần đóng thì chạy chậm. Gặp vật cản thì dừng và lùi lại. Riêng bộ cơ bản không có hai phần này, nên nhà có trẻ nhỏ đừng chọn bộ cơ bản. Nhà có trẻ nhỏ nên chọn thêm mắt hồng ngoại: còn người hoặc xe giữa cổng thì không đóng (giá bộ chưa gồm món này). Bộ này đang chạy thử, đạt mới giao. Khi cổng chạy vẫn nên trông trẻ nhỏ ạ." },
     { ma: "tu_lap", nhan: "Tự lắp được không?", tu: ["tu lap", "cach lap", "lap dat", "lap duoc", "lap sao", "kho lap", "khoan", "han"],
       dap: "Được ạ: khoan, bắt bản mã vào cột, bắt ốc, không cần hàn. Sau đó quét mã QR trên hộp để cài bằng điện thoại. Hướng dẫn lắp có hình bên em đang làm." },
-    { ma: "tu_mo", nhan: "Về tới là tự mở?", tu: ["tu mo", "moc khoa", "bluetooth", "ve toi", "khong can bam"],
-      dap: "Treo móc khoá Bluetooth trên xe, về gần cổng là cổng tự mở. Dùng chính điện thoại để tự mở khi về thì chưa có ạ." },
+    { ma: "tu_mo", nhan: "Về tới là tự mở?", tu: ["tu mo", "moc khoa", "the tu", "the mo", "may the", "them the", "mat the", "bluetooth", "ve toi", "khong can bam"],
+      dap: "Dạ được: để thẻ nhỏ trên xe hoặc móc vào chùm chìa khoá, đi rồi về gần cổng là cổng tự mở. Bộ 1 cánh và bộ 2 cánh có sẵn 2 thẻ (bộ cơ bản thì không), cần thêm thì mua thêm, mất thẻ thì xoá ngay trên điện thoại. Tự mở bằng chính điện thoại, khỏi mang thẻ, là gói nâng cấp, sắp có ạ." },
     { ma: "dieu_khien", nhan: "Mở bằng gì?", tu: ["dien thoai", "remote", "rmote", "nut bam", "app", "ung dung", "dieu khien"],
-      dap: "Mở bằng điện thoại (đăng nhập bằng số điện thoại), remote hoặc nút bấm ở cổng ạ." },
-    { ma: "nha", nhan: "Mấy người dùng được?", tu: ["may nguoi", "ca nha", "nguoi nha", "gia dinh", "dung chung"],
-      dap: "Bộ cơ bản dùng cho chủ nhà, 4 số điện thoại người nhà và 4 móc khoá Bluetooth. Chủ nhà tự thêm, xoá số trên điện thoại." },
+      dap: "Mở bằng điện thoại, remote (bộ kèm 1 cái) hoặc nút bấm gắn ở cổng (chọn thêm) ạ. Điện thoại chỉ cần mở trang web rồi đăng nhập bằng số điện thoại, không cần email." },
+    { ma: "nha", nhan: "Mấy người dùng được?", tu: ["may nguoi", "may so", "nang goi", "them so", "ca nha", "nguoi nha", "gia dinh", "dung chung"],
+      dap: "Bộ 1 cánh và bộ 2 cánh có 2 thẻ tự mở, 1 remote và dùng được cho 2 số điện thoại bấm mở. Bộ cơ bản chỉ có 1 remote. Chủ nhà tự thêm, xoá ngay trên điện thoại. Nhà đông người thì mua thêm thẻ hoặc thêm số; giá món thêm bên em báo khi gọi lại ạ." },
     { ma: "camera", nhan: "Camera, chuông cửa", tu: ["camera", "chuong"], dap: "Bộ này không có camera, và hiện chưa nối được với chuông cửa có hình ạ." },
-    { ma: "gia", nhan: "Giá bao nhiêu?", tu: ["gia", "bao nhieu", "tien", "nhieu tien", "phi", "ship", "van chuyen"],
-      dap: "Giá giữ chỗ: bộ 1 cánh 2.890.000 đ (giá bán 3.990.000 đ), bộ 2 cánh 4.490.000 đ (giá bán 5.990.000 đ). Đã gồm thuế, chưa gồm mắt hồng ngoại (món chọn thêm) và phí vận chuyển. Giữ chỗ chưa thu tiền ạ." },
+    { ma: "gia", nhan: "Giá bao nhiêu?", tiep: "hai_canh", tu: ["gia", "bao nhieu", "tien", "nhieu tien", "phi", "ship", "van chuyen"],
+      dap: "Giá giữ chỗ: bộ 1 cánh 3.490.000 đ (giá bán 4.490.000 đ), bộ 2 cánh 5.990.000 đ (giá bán 6.990.000 đ), bộ cơ bản 1 cánh chỉ bấm remote một giá 2.890.000 đ. Đã gồm thuế, chưa gồm mắt hồng ngoại (món chọn thêm) và phí vận chuyển. Giữ chỗ chưa thu tiền ạ." },
     { ma: "lap_khong", nhan: "Cổng nhà tôi lắp được không?", tu: ["cong lua", "cong truot", "cong keo", "cong cuon", "cua cuon", "cong xep", "cong nha", "cot", "tru", "canh"], xem: true }
   ];
   var CAU_HOI = [
@@ -66,7 +73,9 @@
     if (tl.cot === "du") cau = "Theo thông tin anh/chị chọn, cổng nhà mình hợp với bộ " + tl.canh + " cánh.";
     else if (tl.cot === "nho") cau = "Trụ nhỏ hơn 45 × 45 cm thì em chưa chắc bắt được bản mã. Anh/chị gửi ảnh cổng qua Zalo để người bên em xem trước ạ.";
     else cau = "Loại cổng nhà mình hợp với bộ " + tl.canh + " cánh, còn cỡ trụ thì cần đo lại (nên từ 45 × 45 cm).";
-    if (tl.wifi !== "co") cau += " Chỗ cổng cần có WiFi thì mới mở bằng điện thoại được; nút bấm và remote thì không cần.";
+    if (tl.wifi !== "co") cau += " Chỗ cổng cần có WiFi thì thẻ tự mở và mở bằng điện thoại mới chạy; remote thì không cần.";
+    if (tl.wifi === "khong" && tl.canh === "1") cau += " Không kéo được WiFi ra cổng thì còn bộ cơ bản chỉ bấm remote, giá 2.890.000 đ, nhưng bộ đó không tự dừng khi gặp vật cản.";
+    if (tl.wifi === "khong" && tl.canh === "2") cau += " Chạy 2 cánh thì vẫn nên lấy bộ này hơn loại cơ bản: gặp vật cản thì tự dừng, sau này kéo WiFi ra cổng là dùng được điện thoại.";
     return { duoc: true, chacChan: tl.cot === "du", cau: cau + " Khi gọi lại, bên em sẽ xem kỹ ảnh cổng trước khi giao." };
   }
   function ghiChu(tl) {
@@ -96,16 +105,16 @@
     o.scrollTop = o.scrollHeight;
   }
   var nutZalo = { nhan: "Nhắn Zalo", link: ZALO };
-  function nutGiu() { return { nhan: "Giữ chỗ, chưa thu tiền", chinh: true, lam: function () { ga("giu_cho"); dong(); goc.CONG_GIU_CHO && goc.CONG_GIU_CHO.mo(); } }; }
+  function nutGiu(bo) { return { nhan: "Giữ chỗ, chưa thu tiền", chinh: true, lam: function () { ga("giu_cho"); dong(); if (bo && goc.CONG_GIU_CHO) goc.CONG_GIU_CHO.datSoCanh(bo); goc.CONG_GIU_CHO && goc.CONG_GIU_CHO.mo(); } }; }
   function nutXem() { return { nhan: "Cổng nhà tôi lắp được không?", lam: batDauHoi }; }
   function nutHoi(ma) { var h = HOI_DAP.filter(function (x) { return x.ma === ma; })[0]; return { nhan: h.nhan, lam: function () { noi(h.nhan, true); dap(h); } }; }
-  function menu() { nuts([nutXem(), nutHoi("gia"), nutHoi("tu_lap"), nutHoi("an_toan"), nutHoi("hong_ngoai"), nutHoi("khi_nao"), nutHoi("cup_dien"), nutHoi("nguoi")]); }
+  function menu() { nuts([nutXem(), nutHoi("gia"), nutHoi("co_ban"), nutHoi("tu_lap"), nutHoi("an_toan"), nutHoi("hong_ngoai"), nutHoi("khi_nao"), nutHoi("cup_dien"), nutHoi("nguoi")]); }
   function nutThem() { return { nhan: "Câu hỏi khác", lam: menu }; }
   function dap(h) {
     ga("hoi_" + h.ma);
     if (h.xem) return batDauHoi();
     noi(h.dap);
-    nuts(h.zalo ? [nutZalo, nutThem()] : [nutGiu(), nutXem(), nutThem()]);
+    nuts(h.zalo ? [nutZalo, nutThem()] : [nutGiu(h.bo)].concat(h.tiep ? [nutHoi(h.tiep)] : [], [nutXem(), nutThem()]));
   }
   function batDauHoi() { traLoi = {}; ga("bat_dau_hoi"); noi("Em hỏi vài câu ngắn để xem cổng nhà mình có lắp được không nhé."); hoiTiep(); }
   function hoiTiep() {

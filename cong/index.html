@@ -266,7 +266,7 @@ nav button.on{color:var(--gold)}
   </form>
   <p class="hint live-only" id="goiNguoiDay" hidden></p>
 
-  <div class="live-only">
+  <div class="live-only" id="khoiThe">
     <h2 class="sec">Tự mở khi về</h2>
     <p class="hint">Mang theo móc khóa Bluetooth (thẻ BLE) đã ghép. Đi vắng ít nhất 5 phút, về tới gần cổng thì cổng tự mở. Thẻ chỉ ra lệnh mở. Cổng tự đóng khi đã lắp mắt hồng ngoại và bật tự đóng; chưa có hồng ngoại thì đóng phải bấm khi nhìn thấy cổng.</p>
     <div class="list">
@@ -365,10 +365,10 @@ const sched=[{t:'06:30',a:'Mở cổng',d:'Thứ 2 – Thứ 6',on:true},{t:'22:
 const packs=[
  {n:'Cánh thứ 2',p:'Lắp thêm 1 xilanh cho cánh đang chốt cố định. Bo mạch đã chừa sẵn kênh 2, không cần đổi bo.'},
  {n:'Nâng cấp xilanh ngoài trời',p:'Xilanh IP65, chống nắng mưa, dùng bền hơn khi cổng không có mái che.'},
- {n:'Tự mở khi về gần nhà',p:'Mang móc khoá Bluetooth đã ghép, đi vắng rồi về tới gần cổng thì cổng tự mở, khỏi lấy điện thoại ra bấm.'},
+ {n:'Tự mở bằng điện thoại',p:'Điện thoại đã đăng ký về gần cổng thì cổng tự mở, khỏi mang thẻ. Tính theo từng số.'},
  {n:'Camera đàm thoại 2 chiều',p:'Khách bấm chuông, anh chị xem mặt, nói chuyện và mở cổng ngay trên điện thoại.'},
  {n:'Trợ lý AI giọng nói',p:'Ra lệnh mở, đóng bằng giọng nói; nhận ra người thân để mở cổng.'},
- {n:'Thêm người nhà, thêm thẻ',p:'Gói cơ bản dùng cho 4 số điện thoại và 4 thẻ tự mở. Nhà đông người thì nâng gói để thêm.'},
+ {n:'Thêm thẻ, thêm người nhà',p:'Bộ có sẵn 2 thẻ tự mở và 2 số điện thoại. Nhà đông người thì mua thêm thẻ hoặc thêm số.'},
  {n:'Thuê dùng thử 3 tháng',p:'Dùng thử trước, thích thì mua hẳn, không thích báo trước 1 tháng.'}];
 const liked=new Set();
 const dayOk=d=>{const w=new Date().getDay();return d==='Hằng ngày'||(d==='Thứ 2 – Thứ 6'&&w>0&&w<6)||(d==='Thứ 7, Chủ nhật'&&(w===0||w===6))};
@@ -918,6 +918,8 @@ draw();requestAnimationFrame(tick);
         box.append(r);
       });
       if (!macs.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "Chưa ghép thẻ nào."; box.append(p); }
+      // Gói không có thẻ Bluetooth (soThe = 0) → ẩn hẳn mục thẻ
+      $("khoiThe").hidden = gioiHan("soThe") === 0 && !macs.length;
       const toiDaThe = gioiHan("soThe"), dayThe = macs.length >= toiDaThe || !choTrong(choThe, dsThe, toiDaThe);
       $("bleOwner").hidden = !laChu;
       $("bleFind").hidden = dayThe;
@@ -1066,7 +1068,7 @@ draw();requestAnimationFrame(tick);
           await signOut(getAuth(app2));
           await set(ref(db, `devices/${dev}/deviceUid`), cred.user.uid);
           await set(ref(db, `devices/${dev}/ma_kh`), ma);
-          await set(ref(db, `devices/${dev}/goi`), { soNguoi: 4, soThe: 4 });
+          await set(ref(db, `devices/${dev}/goi`), { soNguoi: 1, soThe: 2 });
           const tenAp = "ALN-CONG-" + dev.replace(/-/g, "").toUpperCase().slice(-4);
           $("xgDong").textContent = `ALN:${dev}|${email}|${mk}|${mkAp}`;
           $("xgMa").textContent = "Mã bộ cổng: " + dev.toUpperCase();
