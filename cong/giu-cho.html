@@ -389,6 +389,8 @@ textarea.inp{min-height:70px}
   $("moForm").onclick = () => { if (soCanh === "cb") datSoCanh(demo.hai ? "2" : "1"); moForm(); }; $("dinhNut").onclick = moForm;
   $("nutCoBan").onclick = () => { datSoCanh("cb"); moForm(); };
   $("nutHai").onclick = () => { datSoCanh("2"); $("tronBo").scrollIntoView({ block: "start", behavior: "smooth" }); };
+  // Link quảng cáo từng bộ: mở ra đúng bộ, đúng giá đang quảng cáo
+  if (location.hash === "#coBan") datSoCanh("cb"); else if (location.hash === "#2canh") datSoCanh("2");
   // thanh nút dưới đáy: hiện khi nút trong trang đã khuất và form chưa hiện trên màn hình
   function capNhatDinh() {
     const r1 = $("moForm").getBoundingClientRect(), f = $("formCard"), x = $("xongCard");
